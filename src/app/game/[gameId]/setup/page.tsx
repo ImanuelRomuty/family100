@@ -10,7 +10,7 @@ export default function GameSetupLobbyPage() {
 
   if (!gameId) {
     return (
-      <div className="mx-auto flex min-h-[50vh] items-center justify-center px-6 text-sm text-slate-400">
+      <div className="mx-auto flex min-h-[50vh] items-center justify-center px-6 text-sm text-muted-foreground">
         ID permainan tidak valid.
       </div>
     );

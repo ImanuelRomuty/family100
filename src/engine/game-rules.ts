@@ -8,7 +8,7 @@ import {
 } from "@/types";
 
 export const MIN_ANSWERS = 3;
-export const MAX_ANSWERS = 8;
+export const MAX_ANSWERS = 10;
 export const MAX_STRIKES = 3;
 export const MIN_ROUNDS = 1;
 export const MAX_ROUNDS = 10;

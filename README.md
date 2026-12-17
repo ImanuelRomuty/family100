@@ -44,11 +44,11 @@ pnpm build
 pnpm start
 ```
 
-Saat pertama dibuka, database diisi otomatis dengan 5 kategori dan 13 pertanyaan contoh yang siap dimainkan. Semua data tersimpan di IndexedDB browser yang dipakai. Data tidak tersinkron antar perangkat/browser.
+Saat pertama dibuka, database diisi otomatis dengan 1 kategori dan 10 pertanyaan kuis tokoh Alkitab yang siap dimainkan. Jika bank soal lama masih tersimpan di browser, kategori dan pertanyaan lama diganti saat aplikasi dibuka, sementara riwayat permainan tetap ada. Semua data tersimpan di IndexedDB browser yang dipakai. Data tidak tersinkron antar perangkat/browser.
 
 ## Aturan yang Diimplementasikan
 
-- Satu game berisi dua tim dan 1–10 ronde (default 5). Satu ronde = satu pertanyaan dengan 3–8 jawaban.
+- Satu game berisi dua tim dan 1–10 ronde (default 5). Satu ronde = satu pertanyaan dengan 3–10 jawaban.
 - **Face Off**: tim bergantian, jawaban langsung membuka poin ke bank ronde (bukan skor tim). Tim dengan jawaban tertinggi mendapat Main Play. Seri → jawaban tambahan atau pilihan manual host.
 - **Main Play**: jawaban benar menambah poin ronde; jawaban salah menambah strike. Strike ketiga otomatis membuka Steal untuk tim lawan.
 - **Steal**: satu kesempatan. Berhasil → tim lawan membawa seluruh poin ronde. Gagal → tim utama membawa seluruh poin ronde. Jika semua jawaban terbuka sebelum tiga strike, tim utama menang.

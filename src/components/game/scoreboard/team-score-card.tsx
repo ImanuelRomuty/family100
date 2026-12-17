@@ -1,7 +1,5 @@
 "use client";
 
-import { Crown, Users } from "lucide-react";
-
 import { AnimatedNumber } from "@/components/shared/animated-number";
 import { cn } from "@/lib/utils";
 import type { Team } from "@/types";
@@ -12,50 +10,52 @@ interface TeamScoreCardProps {
   active?: boolean;
   winner?: boolean;
   compact?: boolean;
+  size?: "default" | "display";
 }
 
-/**
- * Scoreboard tile used both in the desktop game header and the mobile
- * scoreboard strip. Active/winner states are shown with border and label, not
- * colour alone.
- */
-export function TeamScoreCard({ team, side, active, winner, compact = false }: TeamScoreCardProps) {
+export function TeamScoreCard({
+  team,
+  side,
+  active,
+  winner,
+  compact = false,
+  size = "default",
+}: TeamScoreCardProps) {
   const isTeamA = side === "A";
+  const display = size === "display";
 
   return (
     <div
       className={cn(
-        "relative flex items-center gap-3 overflow-hidden rounded-xl border transition-colors",
-        compact ? "px-3 py-2" : "px-4 py-3",
-        isTeamA
-          ? "border-blue-400/20 bg-blue-500/[0.09]"
-          : "border-gold-300/20 bg-gold-400/[0.07]",
-        active &&
-          (isTeamA
-            ? "border-blue-300/70 bg-blue-500/20 shadow-[0_0_30px_-12px_rgba(59,130,246,0.8)]"
-            : "border-gold-300/70 bg-gold-400/[0.13] shadow-[0_0_30px_-12px_rgba(245,158,11,0.7)]"),
-        winner && "border-gold-300/80",
+        "relative flex items-center overflow-hidden rounded-lg border bg-ink-800",
+        compact ? "gap-2.5 px-3 py-2" : display ? "gap-4 px-4 py-4 sm:px-5 sm:py-5" : "gap-3 px-3.5 py-3",
+        isTeamA ? "border-l-4 border-l-teamA" : "border-l-4 border-l-teamB",
+        active
+          ? isTeamA
+            ? "border-teamA/70"
+            : "border-teamB/70"
+          : "border-border",
+        winner && (isTeamA ? "border-teamA" : "border-teamB"),
       )}
       aria-current={active ? "true" : undefined}
     >
       <div
         className={cn(
-          "flex shrink-0 items-center justify-center rounded-lg border font-display font-bold",
-          compact ? "h-8 w-8 text-xs" : "h-10 w-10 text-sm",
-          isTeamA
-            ? "border-blue-300/30 bg-blue-500/20 text-blue-100"
-            : "border-gold-300/30 bg-gold-400/20 text-gold-100",
+          "flex shrink-0 items-center justify-center font-display font-bold",
+          compact ? "h-8 w-8 text-sm" : display ? "h-14 w-14 text-2xl sm:h-16 sm:w-16 sm:text-3xl" : "h-11 w-11 text-base",
+          isTeamA ? "bg-teamA text-teamA-foreground" : "bg-teamB text-teamB-foreground",
         )}
       >
-        {winner ? <Crown className={compact ? "h-4 w-4" : "h-5 w-5"} /> : side}
+        {side}
       </div>
 
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-1.5">
           <p
             className={cn(
-              "truncate font-display font-semibold uppercase tracking-[0.12em]",
-              compact ? "text-[0.62rem] text-slate-400" : "text-[0.65rem] text-slate-400",
+              "truncate font-display font-semibold uppercase tracking-[0.1em]",
+              compact ? "text-[0.62rem]" : display ? "text-sm" : "text-[0.68rem]",
+              isTeamA ? "text-teamA" : "text-teamB",
             )}
           >
             {team.name || `Tim ${side}`}
@@ -63,8 +63,9 @@ export function TeamScoreCard({ team, side, active, winner, compact = false }: T
           {active ? (
             <span
               className={cn(
-                "hidden rounded-full px-1.5 py-0.5 text-[0.55rem] font-bold uppercase tracking-[0.1em] sm:inline-flex",
-                isTeamA ? "bg-blue-400/20 text-blue-100" : "bg-gold-300/20 text-gold-100",
+                "font-bold uppercase tracking-[0.1em]",
+                compact ? "hidden text-[0.55rem] sm:inline-flex" : display ? "text-[0.7rem]" : "text-[0.58rem]",
+                isTeamA ? "text-teamA" : "text-teamB",
               )}
             >
               Giliran
@@ -74,15 +75,21 @@ export function TeamScoreCard({ team, side, active, winner, compact = false }: T
         <AnimatedNumber
           value={team.score}
           className={cn(
-            "score-digit block font-display font-extrabold leading-none text-white",
-            compact ? "mt-1 text-xl" : "mt-1.5 text-3xl",
+            "score-digit block font-display font-bold leading-none",
+            isTeamA ? "text-teamA" : "text-teamB",
+            compact ? "mt-1 text-xl" : display ? "mt-1.5 text-5xl sm:text-6xl lg:text-7xl" : "mt-1.5 text-4xl",
           )}
         />
       </div>
 
       {winner ? (
-        <span className="absolute right-3 top-2 hidden items-center gap-1 text-[0.58rem] font-bold uppercase tracking-[0.16em] text-gold-200 sm:inline-flex">
-          <Users className="h-3 w-3" />
+        <span
+          className={cn(
+            "absolute right-3 top-2 font-bold uppercase tracking-[0.12em]",
+            compact ? "hidden text-[0.58rem] sm:inline-flex" : "text-[0.62rem]",
+            isTeamA ? "text-teamA" : "text-teamB",
+          )}
+        >
           Juara
         </span>
       ) : null}

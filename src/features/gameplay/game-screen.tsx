@@ -18,6 +18,7 @@ import { DecisionLog } from "@/components/game/judge/decision-log";
 import { QuestionBoard } from "@/components/game/question-board/question-board";
 import { AnswerBoard } from "@/components/game/question-board/answer-board";
 import { Scoreboard } from "@/components/game/scoreboard/scoreboard";
+import { StageWash } from "@/components/game/stage-wash";
 import { StrikeIndicator } from "@/components/game/strike/strike-indicator";
 import { TurnIndicator } from "@/components/game/turn-indicator";
 import { AnimatedNumber } from "@/components/shared/animated-number";
@@ -139,9 +140,8 @@ export function GameScreen({ gameId }: GameScreenProps) {
   const revealedCount = currentGame.revealedAnswerIds.length;
 
   return (
-    <div className="relative flex min-h-dvh flex-col overflow-hidden bg-navy-950 lg:h-dvh">
-      <GameBackdrop />
-
+    <div className="relative flex min-h-dvh flex-col overflow-hidden bg-ink-950 lg:h-dvh">
+      <StageWash />
       <GameHeader
         game={currentGame}
         undoCount={undoCount}
@@ -152,16 +152,16 @@ export function GameScreen({ gameId }: GameScreenProps) {
       />
 
       <div
-        className="relative z-20 flex items-center justify-between gap-3 border-b border-white/[0.06] bg-navy-950/40 px-3 py-1.5 text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-slate-400"
+        className="relative z-20 flex items-center justify-between gap-3 border-b border-border bg-ink-950 px-3 py-1.5 text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-muted-foreground"
         data-testid="judge-status"
       >
         <span>Judge Panel · privat</span>
-        <span className={displayConnected ? "text-emerald-300" : "text-slate-500"}>
+        <span className={displayConnected ? "text-emerald-300" : "text-muted-foreground"}>
           {displayConnected ? "Public Display terhubung" : "Public Display belum dibuka"}
         </span>
       </div>
 
-      <div className="relative z-20 border-b border-white/[0.06] bg-navy-950/55 p-2.5 lg:hidden">
+      <div className="relative z-20 border-b border-border bg-ink-950 p-2.5 lg:hidden">
         <Scoreboard game={currentGame} variant="mobile" />
       </div>
 
@@ -183,19 +183,21 @@ export function GameScreen({ gameId }: GameScreenProps) {
               <AnswerBoard
                 answers={currentGame.answers}
                 revealedAnswerIds={currentGame.revealedAnswerIds}
+                variant="judge"
               />
             </div>
 
-            <div className="relative flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.07] bg-navy-950/25 px-4 py-3 sm:px-6">
+            <div className="relative flex flex-wrap items-center justify-between gap-3 border-t border-border bg-ink-950/25 px-4 py-3 sm:px-6">
               <StrikeIndicator
                 strikes={currentGame.strikes}
                 muted={isFaceOff}
+                size="display"
               />
               <div className="text-right" data-testid="round-points">
-                <p className="eyebrow text-gold-200/70">Poin Ronde</p>
+                <p className="eyebrow text-signal">Poin Ronde</p>
                 <AnimatedNumber
                   value={currentGame.roundPoints}
-                  className="score-digit gold-text block font-display text-3xl font-extrabold leading-tight"
+                  className="score-digit block font-display text-4xl font-extrabold leading-none text-signal sm:text-5xl"
                 />
               </div>
             </div>
@@ -237,37 +239,14 @@ export function GameScreen({ gameId }: GameScreenProps) {
   );
 }
 
-function GameBackdrop() {
+function GameLoading({ label = "Menyiapkan papan..." }: { label?: string }) {
   return (
-    <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_75%_50%_at_50%_-10%,rgba(37,99,235,0.32),transparent_65%)]" />
-      <div className="absolute left-1/2 top-0 h-[420px] w-[1100px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-blue-600/15 blur-[130px]" />
-      <div className="absolute -right-24 bottom-[-140px] h-[420px] w-[420px] rounded-full bg-gold-500/[0.07] blur-[130px]" />
-      <div className="absolute inset-0 dot-grid opacity-20 [mask-image:radial-gradient(ellipse_at_center,black,transparent_75%)]" />
-    </div>
-  );
-}
-
-function GameLoading({ label = "Menyiapkan panggung..." }: { label?: string }) {
-  return (
-    <div className="flex min-h-dvh items-center justify-center bg-navy-950 px-6">
-      <div className="flex flex-col items-center gap-6 text-center">
-        <div className="relative">
-          <div className="absolute -inset-8 rounded-full bg-blue-500/20 blur-2xl" />
-          <Logo href={null} compact={false} subtitle="Game Show" className="relative scale-110" />
-        </div>
+    <div className="flex min-h-dvh items-center justify-center bg-ink-950 px-6">
+      <div className="flex flex-col items-center gap-5 text-center">
+        <Logo href={null} compact={false} subtitle="Judge Panel" />
         <div className="space-y-1.5">
-          <p className="font-display text-lg font-semibold text-white">{label}</p>
-          <p className="text-sm text-slate-500">Memuat state permainan dari penyimpanan lokal...</p>
-        </div>
-        <div className="flex items-center gap-1.5" aria-hidden>
-          {[0, 1, 2].map((index) => (
-            <span
-              key={index}
-              className="h-1.5 w-8 animate-pulse rounded-full bg-gradient-to-r from-blue-500 to-gold-300"
-              style={{ animationDelay: `${index * 180}ms` }}
-            />
-          ))}
+          <p className="font-display text-lg font-semibold text-paper">{label}</p>
+          <p className="text-sm text-muted-foreground">Memuat state permainan dari penyimpanan lokal...</p>
         </div>
       </div>
     </div>
@@ -284,12 +263,12 @@ function GameShellMessage({
   onRetry: () => void;
 }) {
   return (
-    <div className="flex min-h-dvh items-center justify-center bg-navy-950 px-4">
+    <div className="flex min-h-dvh items-center justify-center bg-ink-950 px-4">
       <div className="surface w-full max-w-md p-7 text-center">
-        <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-red-400/25 bg-red-500/10 text-red-200">
+        <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-lg border border-red-400/25 bg-red-500/10 text-red-200">
           <AlertTriangle className="h-6 w-6" />
         </div>
-        <h1 className="font-display text-xl font-semibold text-white">{title}</h1>
+        <h1 className="font-display text-xl font-semibold text-paper">{title}</h1>
         <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{description}</p>
         <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:justify-center">
           <Button type="button" variant="gold" onClick={onRetry}>

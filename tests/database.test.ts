@@ -5,8 +5,11 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vites
 import {
   initializeDatabase,
   resetAllData,
+  resetInitializationForTests,
 } from "@/database/initialize";
 import { db } from "@/database/db";
+import { SEED_META_KEY } from "@/database/schema";
+import { SEED_VERSION } from "@/database/seed";
 import {
   createCategory,
   deleteCategory,
@@ -42,7 +45,7 @@ const setup = {
   teamAName: "Tim A",
   teamBName: "Tim B",
   totalRounds: 1,
-  questionIds: ["seed-q-travel"],
+  questionIds: ["seed-q-daud"],
 };
 
 async function playFaceOff(gameId: string): Promise<GameState> {
@@ -87,12 +90,61 @@ beforeEach(async () => {
 });
 
 describe("database bootstrap", () => {
-  it("seeds sample categories and at least 5 valid questions", async () => {
+  it("seeds the Bible character quiz bank with 10 answers each", async () => {
     const categories = await listCategories();
     const questions = await listQuestionsWithAnswers();
-    expect(categories.length).toBeGreaterThanOrEqual(3);
-    expect(questions.length).toBeGreaterThanOrEqual(5);
-    expect(questions.every((question) => question.answers.length >= 3 && question.answers.length <= 8)).toBe(true);
+    expect(categories).toHaveLength(1);
+    expect(categories[0]?.id).toBe("seed-cat-bible");
+    expect(questions).toHaveLength(10);
+    expect(questions.every((question) => question.answers.length === 10)).toBe(true);
+    expect(questions.every((question) => question.surveyCount === 100)).toBe(true);
+    expect(
+      questions.every(
+        (question) => question.answers.reduce((total, answer) => total + answer.points, 0) === 100,
+      ),
+    ).toBe(true);
+    expect(questions.some((question) => question.id === "seed-q-daud")).toBe(true);
+    expect(questions.some((question) => question.id === "seed-q-travel")).toBe(false);
+  });
+
+  it("replaces an older sample bank without deleting game history", async () => {
+    const created = await createGameSession(setup);
+    await db.categories.clear();
+    await db.questions.clear();
+    await db.answers.clear();
+    await db.categories.add({
+      id: "seed-cat-daily",
+      name: "Sehari-hari",
+      description: "Bank lama",
+      createdAt: 1,
+      updatedAt: 1,
+    });
+    await db.questions.add({
+      id: "seed-q-travel",
+      categoryId: "seed-cat-daily",
+      questionText: "Sebutkan sesuatu yang biasa dibawa saat bepergian.",
+      surveyCount: 100,
+      createdAt: 1,
+      updatedAt: 1,
+    });
+    await db.answers.add({
+      id: "seed-a-travel-1",
+      questionId: "seed-q-travel",
+      answerText: "Handphone",
+      aliases: ["HP"],
+      points: 30,
+      displayOrder: 1,
+    });
+    await db.meta.put({ key: SEED_META_KEY, value: "1" });
+
+    resetInitializationForTests();
+    await initializeDatabase();
+
+    const questions = await listQuestionsWithAnswers();
+    expect(questions.map((question) => question.id)).toContain("seed-q-daud");
+    expect(questions.some((question) => question.id === "seed-q-travel")).toBe(false);
+    expect((await db.meta.get(SEED_META_KEY))?.value).toBe(SEED_VERSION);
+    expect(await loadGameRecord(created.gameId)).toBeDefined();
   });
 
   it("uses version 1 schema with all required tables", () => {
@@ -122,7 +174,7 @@ describe("category repository", () => {
   });
 
   it("refuses to delete a category that still has questions", async () => {
-    await expect(deleteCategory("seed-cat-daily")).rejects.toThrow(/masih dipakai/);
+    await expect(deleteCategory("seed-cat-bible")).rejects.toThrow(/masih dipakai/);
   });
 });
 
@@ -130,7 +182,7 @@ describe("question repository", () => {
   it("validates minimum answers, positive integer points, and duplicate aliases", async () => {
     const validQuestion = {
       questionText: "Sebutkan benda uji.",
-      categoryId: "seed-cat-daily",
+      categoryId: "seed-cat-bible",
       surveyCount: 100,
       answers: [
         { answerText: "Satu", aliases: ["S1"], points: 40 },
@@ -172,7 +224,7 @@ describe("question repository", () => {
   it("edits questions and answers and deletes them", async () => {
     const created = await createQuestion({
       questionText: "Soal untuk diedit.",
-      categoryId: "seed-cat-food",
+      categoryId: "seed-cat-bible",
       surveyCount: 50,
       answers: [
         { answerText: "A", aliases: [], points: 50 },
@@ -183,7 +235,7 @@ describe("question repository", () => {
 
     const updated = await updateQuestion(created.id, {
       questionText: "Soal sesudah diedit.",
-      categoryId: "seed-cat-food",
+      categoryId: "seed-cat-bible",
       surveyCount: 50,
       answers: [
         { answerText: "A", aliases: ["AA"], points: 60 },
@@ -259,13 +311,13 @@ describe("game persistence", () => {
     expect(loaded?.game.status).toBe("READY");
     expect(loaded?.rounds).toHaveLength(1);
     expect(loaded?.rounds[0]?.answerSnapshots[0]).toMatchObject({
-      answerText: "Handphone",
-      points: 30,
+      answerText: "Mengalahkan Goliat",
+      points: 26,
     });
 
     // Mutate the Question Bank after the game was created.
-    const question = (await listQuestionsWithAnswers()).find((q) => q.id === "seed-q-travel")!;
-    await updateQuestion("seed-q-travel", {
+    const question = (await listQuestionsWithAnswers()).find((q) => q.id === "seed-q-daud")!;
+    await updateQuestion("seed-q-daud", {
       questionText: "Teks baru yang tidak boleh memengaruhi game.",
       categoryId: question.categoryId,
       surveyCount: 1,
@@ -278,16 +330,16 @@ describe("game persistence", () => {
 
     const afterMutation = await loadGameWithRounds(created.gameId);
     expect(afterMutation?.game.state.currentQuestion.questionText).toBe(
-      "Sebutkan sesuatu yang biasa dibawa saat bepergian.",
+      "Sebutkan 1 kata kunci yang paling menggambarkan sosok Daud!",
     );
     expect(afterMutation?.rounds[0]?.answerSnapshots.map((answer) => answer.answerText)).toContain(
-      "Handphone",
+      "Mengalahkan Goliat",
     );
 
     // Even deleting the source question leaves the game snapshot intact.
-    await deleteQuestion("seed-q-travel");
+    await deleteQuestion("seed-q-daud");
     const afterDelete = await loadGameWithRounds(created.gameId);
-    expect(afterDelete?.game.state.answers[0]?.answerText).toBe("Handphone");
+    expect(afterDelete?.game.state.answers[0]?.answerText).toBe("Mengalahkan Goliat");
   });
 
   it("persists every action, enforces scoring rules, and survives a reload", async () => {
@@ -295,9 +347,9 @@ describe("game persistence", () => {
     let state = await playFaceOff(created.gameId);
     expect(state.gameStatus).toBe("FACE_OFF");
 
-    state = await submitAndConfirm(created.gameId, "HP");
+    state = await submitAndConfirm(created.gameId, "Lawan Goliat");
     expect(state.faceOffAnswers).toHaveLength(1);
-    state = await submitAndConfirm(created.gameId, "Dompet");
+    state = await submitAndConfirm(created.gameId, "Gembala Domba");
 
     // Face off winner starts Main Play.
     const recordAfterFaceOff = await loadGameRecord(created.gameId);
@@ -313,8 +365,8 @@ describe("game persistence", () => {
     state = main.state;
     expect(state.gameStatus).toBe("MAIN_PLAY");
 
-    state = await submitAndConfirm(created.gameId, "Kunci");
-    expect(state.roundPoints).toBe(75);
+    state = await submitAndConfirm(created.gameId, "Raja Israel");
+    expect(state.roundPoints).toBe(58);
     expect((await loadGameRecord(created.gameId))?.teamAScore).toBe(0);
 
     // Third strike -> steal. Use direct engine actions on the persisted state.
@@ -335,7 +387,7 @@ describe("game persistence", () => {
     expect(state.gameStatus).toBe("STEAL");
     expect(state.stealTeamId).toBe("team-b");
 
-    const submitted = submitAnswer(state, "Tumbler");
+    const submitted = submitAnswer(state, "Ketapel");
     expect(submitted.ok).toBe(true);
     if (!submitted.ok) return;
     const confirmed = confirmAnswer(submitted.state);
@@ -349,7 +401,7 @@ describe("game persistence", () => {
     state = confirmed.state;
     expect(state.gameStatus).toBe("ROUND_COMPLETED");
     expect(state.roundWinnerId).toBe("team-b");
-    expect(state.roundPoints).toBe(90);
+    expect(state.roundPoints).toBe(66);
 
     const persistedBeforeAward = await loadGameRecord(created.gameId);
     expect(persistedBeforeAward?.teamAScore).toBe(0);
@@ -366,9 +418,9 @@ describe("game persistence", () => {
     });
 
     const reloaded = await loadGameWithRounds(created.gameId);
-    expect(reloaded?.game.teamBScore).toBe(90);
+    expect(reloaded?.game.teamBScore).toBe(66);
     expect(reloaded?.game.teamAScore).toBe(0);
-    expect(reloaded?.rounds[0]?.roundPoints).toBe(90);
+    expect(reloaded?.rounds[0]?.roundPoints).toBe(66);
     expect(reloaded?.rounds[0]?.winnerTeamId).toBe("team-b");
     expect(reloaded?.rounds[0]?.roundAwarded).toBe(true);
     expect(reloaded?.rounds[0]?.status).toBe("completed");
@@ -395,17 +447,17 @@ describe("game persistence", () => {
   it("undoes the last action atomically, including score awards", async () => {
     const created = await createGameSession(setup);
     await playFaceOff(created.gameId);
-    await submitAndConfirm(created.gameId, "HP");
-    await submitAndConfirm(created.gameId, "Dompet");
+    await submitAndConfirm(created.gameId, "Lawan Goliat");
+    await submitAndConfirm(created.gameId, "Gembala Domba");
 
     expect((await loadGameRecord(created.gameId))?.state.faceOffAnswers).toHaveLength(2);
     const undo = await undoLatestAction(created.gameId);
     expect(undo?.state.faceOffAnswers).toHaveLength(1);
-    expect(undo?.state.revealedAnswerIds).toEqual(["seed-a-travel-1"]);
+    expect(undo?.state.revealedAnswerIds).toEqual(["seed-a-daud-1"]);
 
     const reloaded = await loadGameRecord(created.gameId);
     expect(reloaded?.state.faceOffAnswers).toHaveLength(1);
-    expect(reloaded?.state.revealedAnswerIds).toEqual(["seed-a-travel-1"]);
+    expect(reloaded?.state.revealedAnswerIds).toEqual(["seed-a-daud-1"]);
     expect((await listActionMeta(created.gameId)).some((a) => a.id === undo?.removedAction.id)).toBe(
       false,
     );
@@ -418,10 +470,14 @@ describe("game persistence", () => {
   });
 
   it("loads the next round snapshot and rejects mismatched round numbers", async () => {
-    const created = await createGameSession({ ...setup, totalRounds: 2, questionIds: ["seed-q-travel", "seed-q-food"] });
+    const created = await createGameSession({
+      ...setup,
+      totalRounds: 2,
+      questionIds: ["seed-q-daud", "seed-q-salomo"],
+    });
     const next = await getNextRoundSnapshot(created.gameId, 2);
     expect(next?.roundNumber).toBe(2);
-    expect(next?.question.categoryName).toBe("Makanan & Minuman");
+    expect(next?.question.categoryName).toBe("Tokoh Alkitab");
     expect(await getNextRoundSnapshot(created.gameId, 3)).toBeUndefined();
 
     const rounds = await getGameRoundRecords(created.gameId);

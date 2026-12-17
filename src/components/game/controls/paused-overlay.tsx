@@ -29,16 +29,14 @@ export function PausedOverlay({ open, game, busy, onResume, readOnly = false }: 
     <Dialog open={open} onOpenChange={() => undefined}>
       <DialogContent
         hideClose
-        className="max-w-md border-blue-300/20 p-6"
+        className="max-w-md p-6"
         onEscapeKeyDown={(event) => event.preventDefault()}
         onPointerDownOutside={(event) => event.preventDefault()}
         onInteractOutside={(event) => event.preventDefault()}
         data-testid="paused-overlay"
       >
         <DialogHeader>
-          <span className="mb-2 flex h-12 w-12 items-center justify-center rounded-2xl border border-blue-300/25 bg-blue-500/15 text-blue-100">
-            <Pause className="h-6 w-6" />
-          </span>
+          <Pause className="mb-2 h-5 w-5 text-muted-foreground" />
           <DialogTitle>Permainan Dijeda</DialogTitle>
           <DialogDescription>
             {game
@@ -49,12 +47,22 @@ export function PausedOverlay({ open, game, busy, onResume, readOnly = false }: 
 
         {game ? (
           <div className="grid grid-cols-2 gap-2.5">
-            {game.teams.map((team) => (
-              <div key={team.id} className="rounded-xl border border-white/10 bg-white/[0.03] p-3">
-                <p className="truncate text-[0.62rem] font-semibold uppercase tracking-[0.14em] text-slate-500">
+            {game.teams.map((team, index) => (
+              <div key={team.id} className="rounded-md border border-border bg-ink-950 p-3">
+                <p
+                  className={cn(
+                    "truncate text-[0.62rem] font-semibold uppercase tracking-[0.14em]",
+                    index === 0 ? "text-teamA" : "text-teamB",
+                  )}
+                >
                   {getTeamName(game, team.id)}
                 </p>
-                <p className="score-digit mt-1 font-display text-2xl font-extrabold text-white">
+                <p
+                  className={cn(
+                    "score-digit mt-1 font-display text-2xl font-extrabold",
+                    index === 0 ? "text-teamA" : "text-teamB",
+                  )}
+                >
                   {formatPoints(team.score)}
                 </p>
               </div>
@@ -64,7 +72,7 @@ export function PausedOverlay({ open, game, busy, onResume, readOnly = false }: 
 
         <DialogFooter>
           {readOnly ? (
-            <p className="w-full text-center text-sm text-slate-400">
+            <p className="w-full text-center text-sm text-muted-foreground">
               Menunggu juri melanjutkan permainan.
             </p>
           ) : (

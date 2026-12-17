@@ -46,6 +46,26 @@ describe("public game view", () => {
     expect(revealed?.points).toBe(30);
     expect(JSON.stringify(view)).not.toContain("Ponsel");
     expect(toDisplayGameState(game).answers.some((answer) => answer.aliases.length > 0)).toBe(false);
+    expect(publicViewLeaksSecrets(view, game)).toEqual([]);
+  });
+
+  it("does not treat a revealed canonical answer as a leaked judge note", () => {
+    let game = makeFaceOffGame();
+    game = answer(game, "A", "Dompet");
+    const view = toPublicGameView(game);
+
+    expect(view.slots.some((slot) => slot.revealed && slot.answerText === "Dompet")).toBe(true);
+    expect(publicViewLeaksSecrets(view, game)).toEqual([]);
+  });
+
+  it("does not treat an alias substring of a revealed answer as a leak", () => {
+    let game = makeFaceOffGame();
+    game = answer(game, "A", "Botol");
+    const view = toPublicGameView(game);
+
+    expect(view.slots.some((slot) => slot.revealed && slot.answerText === "Botol minum")).toBe(true);
+    expect(JSON.stringify(view)).not.toContain('"Botol"');
+    expect(publicViewLeaksSecrets(view, game)).toEqual([]);
   });
 });
 

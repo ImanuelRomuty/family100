@@ -95,28 +95,39 @@ export function toPublicGameView(state: GameState): PublicGameView {
   };
 }
 
+function includesExactJsonString(serialized: string, value: string): boolean {
+  return Boolean(value) && serialized.includes(JSON.stringify(value));
+}
+
 export function publicViewLeaksSecrets(view: PublicGameView, state: GameState): string[] {
   const serialized = JSON.stringify(view);
   const leaks: string[] = [];
   const revealed = new Set(state.revealedAnswerIds);
 
   for (const answer of state.answers) {
-    if (!revealed.has(answer.id) && serialized.includes(answer.answerText)) {
+    if (!revealed.has(answer.id) && includesExactJsonString(serialized, answer.answerText)) {
       leaks.push(`unrevealed:${answer.answerText}`);
     }
     for (const alias of answer.aliases) {
-      if (alias && serialized.includes(alias)) {
+      if (includesExactJsonString(serialized, alias)) {
         leaks.push(`alias:${alias}`);
       }
     }
   }
 
-  if (state.pendingAnswerInput && serialized.includes(state.pendingAnswerInput)) {
+  if (includesExactJsonString(serialized, state.pendingAnswerInput ?? "")) {
     leaks.push("pending-input");
   }
 
+  const publicAnswerTexts = new Set(
+    state.answers.filter((answer) => revealed.has(answer.id)).map((answer) => answer.answerText),
+  );
+
   for (const decision of state.judgeDecisions ?? []) {
-    if (decision.input && serialized.includes(decision.input)) {
+    if (
+      includesExactJsonString(serialized, decision.input ?? "") &&
+      !publicAnswerTexts.has(decision.input ?? "")
+    ) {
       leaks.push(`decision:${decision.input}`);
     }
   }

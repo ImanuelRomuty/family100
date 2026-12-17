@@ -22,7 +22,7 @@ function phaseVariant(status: GameStatus) {
 export function RoundIndicator({ currentRound, totalRounds, status, className }: RoundIndicatorProps) {
   return (
     <div className={cn("flex items-center gap-2", className)} data-testid="round-indicator">
-      <Badge variant="outline" className="border-white/15 text-slate-200">
+      <Badge variant="outline" className="text-paper">
         Ronde {currentRound}/{totalRounds}
       </Badge>
       <Badge variant={phaseVariant(status)} className="hidden sm:inline-flex">

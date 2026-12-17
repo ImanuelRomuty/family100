@@ -16,7 +16,7 @@ function OfflineResult() {
   if (!gameId) {
     return (
       <div className="mx-auto flex min-h-[60vh] w-full max-w-2xl flex-col items-center justify-center px-6 text-center">
-        <h1 className="font-display text-2xl font-bold text-white">Hasil tidak dapat dibuka</h1>
+        <h1 className="font-display text-2xl font-bold text-paper">Hasil tidak dapat dibuka</h1>
         <p className="mt-2 text-sm text-muted-foreground">
           Buka hasil permainan dari riwayat agar ID-nya tersimpan dengan benar.
         </p>

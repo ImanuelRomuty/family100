@@ -3,7 +3,7 @@
 import { useMemo } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 
-const COLORS = ["#ffd56a", "#3b82f6", "#ffffff", "#f59e0b", "#60a5fa", "#fbbf24"];
+const COLORS = ["#e8b423", "#5ee0d0", "#f0c14a", "#f3f0e8", "#ff4d4d"];
 
 interface ConfettiPiece {
   id: number;

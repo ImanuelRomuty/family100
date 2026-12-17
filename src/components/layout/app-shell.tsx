@@ -5,17 +5,18 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   AlertTriangle,
-  History,
+  Clock,
+  FileText,
+  FolderOpen,
   LayoutDashboard,
-  LibraryBig,
   Menu,
   RotateCcw,
   Settings,
-  Tags,
   X,
 } from "lucide-react";
 import { Toaster } from "sonner";
 
+import { StageWash } from "@/components/game/stage-wash";
 import { Logo } from "@/components/shared/logo";
 import { SoundToggle } from "@/components/shared/sound-toggle";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -27,9 +28,9 @@ import { useUiStore } from "@/stores/ui-store";
 
 const NAV_ITEMS = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/questions", label: "Bank Soal", icon: LibraryBig },
-  { href: "/categories", label: "Kategori", icon: Tags },
-  { href: "/history", label: "Riwayat", icon: History },
+  { href: "/questions", label: "Bank Soal", icon: FileText },
+  { href: "/categories", label: "Kategori", icon: FolderOpen },
+  { href: "/history", label: "Riwayat", icon: Clock },
 ] as const;
 
 function isGameplayRoute(pathname: string): boolean {
@@ -51,7 +52,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const gameplay = isGameplayRoute(pathname);
 
-  // Rehydrate the UI preference only after mount so server and client markup agree.
   useEffect(() => {
     void useUiStore.persist.rehydrate();
   }, []);
@@ -80,8 +80,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     setMobileOpen(false);
   }, [pathname]);
 
-  // Offline: use full browser navigations so the service worker can serve cached
-  // app-shell documents instead of an App Router RSC request.
   useEffect(() => installOfflineLinkInterceptor(), []);
 
   useEffect(() => {
@@ -111,14 +109,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <div className="relative flex min-h-screen flex-col overflow-x-clip">
-      <AmbientBackdrop />
+    <div className="relative flex min-h-screen flex-col overflow-x-clip bg-background">
+      <StageWash />
+      <header className="sticky top-0 z-40 border-b border-border bg-ink-950">
+        <div className="mx-auto flex h-14 w-full max-w-[1440px] items-center gap-4 px-4 sm:px-6 lg:px-8">
+          <Logo subtitle="Game show keluarga" />
 
-      <header className="sticky top-0 z-40 border-b border-white/[0.07] bg-navy-950/70 backdrop-blur-xl">
-        <div className="mx-auto flex h-16 w-full max-w-[1440px] items-center gap-4 px-4 sm:px-6 lg:px-8">
-          <Logo subtitle="Game Show" />
-
-          <nav className="ml-6 hidden items-center gap-1 lg:flex" aria-label="Navigasi utama">
+          <nav className="ml-4 hidden items-center gap-1 lg:flex" aria-label="Navigasi utama">
             {NAV_ITEMS.map((item) => {
               const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
               const Icon = item.icon;
@@ -128,10 +125,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   href={item.href}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-sm font-medium transition-colors",
-                    active
-                      ? "bg-blue-500/15 text-white shadow-[inset_0_0_0_1px_rgba(96,165,250,0.25)]"
-                      : "text-slate-400 hover:bg-white/[0.05] hover:text-slate-100",
+                    "inline-flex items-center gap-2 rounded-md px-3 py-1.5 text-sm font-medium",
+                    active ? "bg-ink-800 text-paper" : "text-muted-foreground hover:text-paper",
                   )}
                 >
                   <Icon className="h-4 w-4" />
@@ -149,14 +144,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               title="Pengaturan"
               className={cn(
                 buttonVariants({ variant: "ghost", size: "icon" }),
-                pathname.startsWith("/settings") && "bg-white/[0.06] text-white",
+                pathname.startsWith("/settings") && "bg-ink-800 text-paper",
               )}
             >
               <Settings className="h-4 w-4" />
             </Link>
             <Link
               href="/game/setup"
-              className={cn(buttonVariants({ variant: "gold", size: "sm" }), "hidden sm:inline-flex")}
+              className={cn(buttonVariants({ variant: "default", size: "sm" }), "hidden sm:inline-flex")}
             >
               Mulai Baru
             </Link>
@@ -176,7 +171,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
         {mobileOpen ? (
           <nav
-            className="border-t border-white/[0.07] bg-navy-950/95 px-4 py-3 lg:hidden"
+            className="border-t border-border bg-ink-950 px-4 py-3 lg:hidden"
             aria-label="Navigasi seluler"
           >
             <div className="grid gap-1">
@@ -188,8 +183,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     key={item.href}
                     href={item.href}
                     className={cn(
-                      "flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium",
-                      active ? "bg-blue-500/15 text-white" : "text-slate-300 hover:bg-white/[0.05]",
+                      "flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium",
+                      active ? "bg-ink-800 text-paper" : "text-muted-foreground hover:bg-ink-800",
                     )}
                   >
                     <Icon className="h-4 w-4" />
@@ -199,7 +194,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               })}
               <Link
                 href="/game/setup"
-                className={cn(buttonVariants({ variant: "gold" }), "mt-2 w-full")}
+                className={cn(buttonVariants({ variant: "default" }), "mt-2 w-full")}
               >
                 Mulai Permainan Baru
               </Link>
@@ -210,8 +205,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       <main className="relative z-10 flex-1 pb-16">{children}</main>
 
-      <footer className="relative z-0 border-t border-white/[0.06] py-6">
-        <div className="mx-auto flex w-full max-w-[1440px] flex-col items-center justify-between gap-2 px-4 text-center text-xs text-slate-500 sm:flex-row sm:px-6 sm:text-left lg:px-8">
+      <footer className="border-t border-border py-5">
+        <div className="mx-auto flex w-full max-w-[1440px] flex-col items-center justify-between gap-2 px-4 text-center text-xs text-muted-foreground sm:flex-row sm:px-6 sm:text-left lg:px-8">
           <p>Family 100 · Permainan privat untuk keluarga dan teman.</p>
           <p>Semua data tersimpan lokal di browser perangkat ini.</p>
         </div>
@@ -222,36 +217,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   );
 }
 
-function AmbientBackdrop() {
-  return (
-    <div aria-hidden className="pointer-events-none fixed inset-0 -z-0 overflow-hidden">
-      <div className="absolute -left-32 top-10 h-[360px] w-[360px] rounded-full bg-blue-600/10 blur-[110px]" />
-      <div className="absolute -right-24 top-1/3 h-[300px] w-[300px] rounded-full bg-amber-400/[0.06] blur-[100px]" />
-      <div className="absolute inset-0 dot-grid opacity-30 [mask-image:radial-gradient(ellipse_at_center,black,transparent_75%)]" />
-    </div>
-  );
-}
-
 function SplashScreen() {
   return (
-    <div className="flex min-h-screen items-center justify-center px-6">
-      <div className="flex flex-col items-center gap-7 text-center">
-        <div className="relative">
-          <div className="absolute -inset-8 rounded-full bg-blue-500/20 blur-2xl" />
-          <Logo href={null} subtitle="Game Show" className="relative scale-125" />
-        </div>
-        <div className="space-y-2">
-          <p className="font-display text-lg font-semibold text-white">Menyiapkan panggung...</p>
-          <p className="text-sm text-slate-400">Memuat bank soal dan permainan tersimpan.</p>
-        </div>
-        <div className="flex items-center gap-1.5" aria-hidden>
-          {[0, 1, 2].map((index) => (
-            <span
-              key={index}
-              className="h-1.5 w-8 animate-pulse rounded-full bg-gradient-to-r from-blue-500 to-gold-300"
-              style={{ animationDelay: `${index * 180}ms` }}
-            />
-          ))}
+    <div className="flex min-h-screen items-center justify-center bg-ink-950 px-6">
+      <div className="flex flex-col items-center gap-5 text-center">
+        <Logo href={null} subtitle="Game show keluarga" />
+        <div className="space-y-1">
+          <p className="font-display text-lg font-semibold text-paper">Menyiapkan papan...</p>
+          <p className="text-sm text-muted-foreground">Memuat bank soal dan permainan tersimpan.</p>
         </div>
       </div>
     </div>
@@ -260,16 +233,14 @@ function SplashScreen() {
 
 function InitializationError({ message, onRetry }: { message: string | null; onRetry: () => void }) {
   return (
-    <div className="flex min-h-screen items-center justify-center px-6">
+    <div className="flex min-h-screen items-center justify-center bg-ink-950 px-6">
       <div className="surface w-full max-w-md p-7 text-center">
-        <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-red-400/25 bg-red-500/10 text-red-200">
-          <AlertTriangle className="h-6 w-6" />
-        </div>
-        <h1 className="font-display text-xl font-semibold text-white">Penyimpanan lokal tidak dapat dibuka</h1>
+        <AlertTriangle className="mx-auto mb-4 h-6 w-6 text-red-300" />
+        <h1 className="font-display text-xl font-semibold text-paper">Penyimpanan lokal tidak dapat dibuka</h1>
         <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
           {message ?? "Pastikan browser mengizinkan IndexedDB dan mode privat tidak memblokir penyimpanan."}
         </p>
-        <Button type="button" variant="gold" className="mt-6" onClick={onRetry}>
+        <Button type="button" variant="default" className="mt-6" onClick={onRetry}>
           <RotateCcw className="h-4 w-4" />
           Coba Lagi
         </Button>

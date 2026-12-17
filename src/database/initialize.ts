@@ -16,7 +16,19 @@ async function runInitialization(): Promise<void> {
     db.answers,
     async () => {
       const marker = await db.meta.get(SEED_META_KEY);
-      if (marker) return;
+      if (marker?.value === SEED_VERSION) return;
+
+      // Older banks are replaced so a stored sample list cannot linger after
+      // the bundled quiz changes. Game history stays because rounds keep
+      // immutable snapshots.
+      if (marker && marker.value !== SEED_VERSION) {
+        await db.categories.clear();
+        await db.questions.clear();
+        await db.answers.clear();
+        await seedDatabase(db);
+        await db.meta.put({ key: SEED_META_KEY, value: SEED_VERSION });
+        return;
+      }
 
       const [categoryCount, questionCount] = await Promise.all([
         db.categories.count(),

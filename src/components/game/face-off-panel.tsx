@@ -41,44 +41,44 @@ export function FaceOffPanel({ game, busy }: FaceOffPanelProps) {
   }
 
   return (
-    <section className="surface-raised p-3.5" aria-label="Ringkasan Face Off">
+    <section className="surface p-3.5" aria-label="Ringkasan Face Off">
       <div className="flex items-center justify-between gap-2">
-        <p className="eyebrow text-blue-200/70">Skor Face Off</p>
-        <Swords className="h-4 w-4 text-blue-200/60" />
+        <p className="eyebrow">Skor Face Off</p>
+        <Swords className="h-4 w-4 text-muted-foreground" />
       </div>
 
       <div className="mt-3 grid grid-cols-2 gap-2">
         <div
           className={cn(
-            "rounded-xl border px-3 py-2.5",
+            "rounded-md border px-3 py-2.5",
             progress.leaderTeamId === teamA.id
-              ? "border-blue-300/50 bg-blue-500/15"
-              : "border-blue-400/15 bg-blue-500/[0.06]",
+              ? "border-teamA bg-teamA/10"
+              : "border-border bg-ink-950",
           )}
         >
-          <p className="truncate text-[0.62rem] font-bold uppercase tracking-[0.16em] text-blue-100/65">
+          <p className="truncate text-[0.62rem] font-bold uppercase tracking-[0.12em] text-teamA">
             {teamA.name}
           </p>
-          <p className="score-digit mt-1 font-display text-2xl font-extrabold text-white">
+          <p className="score-digit mt-1 font-display text-2xl font-extrabold text-teamA">
             {progress.scoreA}
           </p>
-          <p className="mt-0.5 text-[0.65rem] text-slate-500">{progress.attemptsA} jawaban masuk</p>
+          <p className="mt-0.5 text-[0.65rem] text-muted-foreground">{progress.attemptsA} jawaban masuk</p>
         </div>
         <div
           className={cn(
-            "rounded-xl border px-3 py-2.5",
+            "rounded-md border px-3 py-2.5",
             progress.leaderTeamId === teamB.id
-              ? "border-gold-300/50 bg-gold-400/[0.12]"
-              : "border-gold-300/15 bg-gold-400/[0.05]",
+              ? "border-teamB bg-teamB/10"
+              : "border-border bg-ink-950",
           )}
         >
-          <p className="truncate text-[0.62rem] font-bold uppercase tracking-[0.16em] text-gold-100/65">
+          <p className="truncate text-[0.62rem] font-bold uppercase tracking-[0.12em] text-teamB">
             {teamB.name}
           </p>
-          <p className="score-digit mt-1 font-display text-2xl font-extrabold text-white">
+          <p className="score-digit mt-1 font-display text-2xl font-extrabold text-teamB">
             {progress.scoreB}
           </p>
-          <p className="mt-0.5 text-[0.65rem] text-slate-500">{progress.attemptsB} jawaban masuk</p>
+          <p className="mt-0.5 text-[0.65rem] text-muted-foreground">{progress.attemptsB} jawaban masuk</p>
         </div>
       </div>
 
@@ -87,21 +87,21 @@ export function FaceOffPanel({ game, busy }: FaceOffPanelProps) {
           {game.faceOffAnswers.map((attempt) => (
             <div
               key={attempt.id}
-              className="flex items-center gap-2 rounded-lg border border-white/[0.06] bg-white/[0.025] px-2.5 py-1.5 text-xs"
+              className="flex items-center gap-2 rounded-md border border-border bg-ink-950 px-2.5 py-1.5 text-xs"
             >
               {attempt.correct ? (
-                <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-300" />
+                <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-signal" />
               ) : (
                 <XCircle className="h-3.5 w-3.5 shrink-0 text-red-300" />
               )}
-              <span className="shrink-0 font-medium text-slate-400">
+              <span className="shrink-0 font-medium text-muted-foreground">
                 {getTeamName(game, attempt.teamId)}
               </span>
-              <span className="min-w-0 flex-1 truncate text-slate-200">
+              <span className="min-w-0 flex-1 truncate text-paper">
                 {attempt.correct ? attempt.answerText : attempt.input}
               </span>
               {attempt.correct ? (
-                <span className="shrink-0 font-display font-bold text-gold-200">
+                <span className="score-digit shrink-0 font-display font-bold text-signal">
                   {attempt.points}
                 </span>
               ) : null}
@@ -112,13 +112,13 @@ export function FaceOffPanel({ game, busy }: FaceOffPanelProps) {
 
       <div className="mt-3.5">
         {!progress.bothAttempted ? (
-          <p className="rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2.5 text-xs leading-relaxed text-slate-400">
+          <p className="rounded-md border border-border bg-ink-950 px-3 py-2.5 text-xs leading-relaxed text-muted-foreground">
             Menunggu jawaban {waitingTeamName}. Kedua tim perlu memberikan jawaban awal sebelum
             Main Play dapat dimulai.
           </p>
         ) : progress.isTie && !progress.allAnswersRevealed ? (
           <div className="space-y-2">
-            <p className="rounded-xl border border-gold-300/25 bg-gold-400/[0.08] px-3 py-2.5 text-xs leading-relaxed text-gold-100/85">
+            <p className="rounded-md border border-signal/30 bg-signal/10 px-3 py-2.5 text-xs leading-relaxed text-paper">
               Skor Face Off seri. Minta jawaban tambahan lewat input di atas, atau pilih tim utama
               secara manual.
             </p>
@@ -147,7 +147,7 @@ export function FaceOffPanel({ game, busy }: FaceOffPanelProps) {
           </div>
         ) : progress.allAnswersRevealed && progress.isTie ? (
           <div className="space-y-2">
-            <p className="rounded-xl border border-gold-300/25 bg-gold-400/[0.08] px-3 py-2.5 text-xs leading-relaxed text-gold-100/85">
+            <p className="rounded-md border border-signal/30 bg-signal/10 px-3 py-2.5 text-xs leading-relaxed text-paper">
               Semua jawaban sudah terbuka dan skor tetap seri. Pilih pemenang ronde secara manual.
             </p>
             <div className="grid grid-cols-2 gap-2">
@@ -189,7 +189,7 @@ export function FaceOffPanel({ game, busy }: FaceOffPanelProps) {
             <ArrowRight className="h-4 w-4" />
           </Button>
         ) : (
-          <p className="rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2.5 text-xs leading-relaxed text-slate-400">
+          <p className="rounded-md border border-border bg-ink-950 px-3 py-2.5 text-xs leading-relaxed text-muted-foreground">
             Face Off selesai. Pilih tim utama untuk melanjutkan.
           </p>
         )}

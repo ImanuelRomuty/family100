@@ -76,10 +76,10 @@ export function HostControls({ game, busy, undoCount, className }: HostControlsP
 
   return (
     <section
-      className={cn("surface-raised p-3.5", className)}
+      className={cn("surface p-3.5", className)}
       aria-label="Kontrol host"
     >
-      <p className="eyebrow text-blue-200/70">Kontrol Host</p>
+      <p className="eyebrow">Kontrol Host</p>
       <div className="mt-3 grid grid-cols-2 gap-2">
         <Button
           type="button"
@@ -124,7 +124,7 @@ export function HostControls({ game, busy, undoCount, className }: HostControlsP
         type="button"
         variant="ghost"
         size="sm"
-        className="mt-2 w-full justify-between text-slate-300"
+        className="mt-2 w-full justify-between text-paper/80"
         disabled={!canUndo}
         onClick={handleUndo}
         data-testid="host-undo"
@@ -133,7 +133,7 @@ export function HostControls({ game, busy, undoCount, className }: HostControlsP
           <Undo2 className="h-3.5 w-3.5" />
           Undo Aksi Terakhir
         </span>
-        <span className="rounded-full bg-white/[0.07] px-2 py-0.5 text-[0.65rem] font-bold text-slate-400">
+        <span className="rounded-sm bg-ink-800 px-2 py-0.5 text-[0.65rem] font-bold text-muted-foreground">
           {undoCount}
         </span>
       </Button>

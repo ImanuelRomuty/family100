@@ -223,7 +223,7 @@ export function QuestionFormDialog({
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
               <p>
                 Bank soal membutuhkan kategori.{" "}
-                <Link href="/categories" className="underline underline-offset-2 hover:text-white">
+                <Link href="/categories" className="underline underline-offset-2 hover:text-paper">
                   Buat kategori terlebih dahulu
                 </Link>
                 , lalu kembali ke sini.
@@ -253,7 +253,7 @@ export function QuestionFormDialog({
               rows={3}
               required
             />
-            <p className="text-xs text-slate-500">Tampil besar di papan permainan. Maksimal 280 karakter.</p>
+            <p className="text-xs text-muted-foreground">Tampil besar di papan permainan. Maksimal 280 karakter.</p>
           </div>
 
           <div className="grid gap-4 sm:grid-cols-[1fr_200px]">
@@ -290,12 +290,12 @@ export function QuestionFormDialog({
           <div>
             <div className="mb-3 flex items-center justify-between">
               <div>
-                <p className="text-sm font-semibold text-white">Jawaban survei</p>
-                <p className="mt-0.5 text-xs text-slate-500">
+                <p className="text-sm font-semibold text-paper">Jawaban survei</p>
+                <p className="mt-0.5 text-xs text-muted-foreground">
                   Urutan baris = urutan jawaban di papan. Poin harus bilangan bulat positif.
                 </p>
               </div>
-              <span className="text-xs font-medium text-slate-400">
+              <span className="text-xs font-medium text-muted-foreground">
                 {answers.length}/{MAX_ANSWERS}
               </span>
             </div>
@@ -304,11 +304,11 @@ export function QuestionFormDialog({
               {answers.map((answer, index) => (
                 <div
                   key={answer.key}
-                  className="rounded-xl border border-white/10 bg-white/[0.025] p-3.5"
+                  className="rounded-md border border-border bg-ink-950 p-3.5"
                   data-testid={`answer-row-${index}`}
                 >
                   <div className="mb-2 flex items-center justify-between gap-2">
-                    <span className="font-display text-xs font-bold uppercase tracking-[0.18em] text-blue-200/70">
+                    <span className="font-display text-xs font-bold uppercase tracking-[0.12em] text-muted-foreground">
                       Jawaban {index + 1}
                     </span>
                     <div className="flex items-center gap-1">
@@ -348,7 +348,7 @@ export function QuestionFormDialog({
 
                   <div className="grid gap-2.5 sm:grid-cols-[1fr_120px]">
                     <div className="space-y-1.5">
-                      <Label htmlFor={`answer-text-${index}`} className="normal-case tracking-normal text-slate-400">
+                      <Label htmlFor={`answer-text-${index}`} className="normal-case tracking-normal text-muted-foreground">
                         Teks jawaban
                       </Label>
                       <Input
@@ -362,7 +362,7 @@ export function QuestionFormDialog({
                       />
                     </div>
                     <div className="space-y-1.5">
-                      <Label htmlFor={`answer-points-${index}`} className="normal-case tracking-normal text-slate-400">
+                      <Label htmlFor={`answer-points-${index}`} className="normal-case tracking-normal text-muted-foreground">
                         Poin
                       </Label>
                       <Input
@@ -381,8 +381,8 @@ export function QuestionFormDialog({
                   </div>
 
                   <div className="mt-2.5 space-y-1.5">
-                    <Label htmlFor={`answer-aliases-${index}`} className="normal-case tracking-normal text-slate-400">
-                      Alias yang diterima <span className="font-normal text-slate-500">(opsional)</span>
+                    <Label htmlFor={`answer-aliases-${index}`} className="normal-case tracking-normal text-muted-foreground">
+                      Alias yang diterima <span className="font-normal text-muted-foreground">(opsional)</span>
                     </Label>
                     <Input
                       id={`answer-aliases-${index}`}
@@ -391,7 +391,7 @@ export function QuestionFormDialog({
                       onChange={(event) => updateAnswer(index, { aliases: event.target.value })}
                       placeholder="HP, ponsel, telepon genggam"
                     />
-                    <p className="text-[0.7rem] text-slate-500">
+                    <p className="text-[0.7rem] text-muted-foreground">
                       Pisahkan dengan koma. Sistem mencocokkan teks persis setelah normalisasi huruf
                       kecil, spasi, dan tanda baca.
                     </p>

@@ -8,7 +8,6 @@ import {
   Database,
   RotateCcw,
   ShieldCheck,
-  Sparkles,
   Volume2,
   VolumeX,
   WifiOff,
@@ -30,7 +29,7 @@ import { useUiStore } from "@/stores/ui-store";
 const RULES = [
   {
     title: "Struktur permainan",
-    body: "Satu permainan terdiri dari dua tim dan sejumlah ronde yang kamu tentukan. Setiap ronde memakai tepat satu pertanyaan dengan 3–8 jawaban. Satu ronde punya maksimal tiga strike dan satu kesempatan steal.",
+    body: "Satu permainan terdiri dari dua tim dan sejumlah ronde yang kamu tentukan. Setiap ronde memakai tepat satu pertanyaan dengan 3–10 jawaban. Satu ronde punya maksimal tiga strike dan satu kesempatan steal.",
   },
   {
     title: "Face Off",
@@ -95,14 +94,14 @@ export default function SettingsPage() {
       />
 
       <div className="mt-8 grid gap-4 lg:grid-cols-2">
-        <section className="surface-raised p-6">
+        <section className="surface p-6">
           <div className="flex items-start justify-between gap-4">
             <div className="flex items-start gap-3">
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-gold-300/25 bg-gold-400/10 text-gold-200">
+              <span className="mt-1 text-muted-foreground">
                 {soundEnabled ? <Volume2 className="h-5 w-5" /> : <VolumeX className="h-5 w-5" />}
               </span>
               <div>
-                <h2 className="font-display text-xl font-semibold text-white">Efek suara</h2>
+                <h2 className="font-display text-xl font-semibold text-paper">Efek suara</h2>
                 <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
                   Bunyi untuk jawaban benar, jawaban salah, strike, ronde selesai, dan pemenang.
                 </p>
@@ -124,19 +123,17 @@ export default function SettingsPage() {
             </Badge>
             <Badge variant="outline">Bisa diubah juga dari header</Badge>
           </div>
-          <p className="mt-4 text-xs leading-relaxed text-slate-500">
+          <p className="mt-4 text-xs leading-relaxed text-muted-foreground">
             Suara dibuat langsung oleh browser (Web Audio), tanpa file audio eksternal. Animasi dan
             input tetap berjalan meskipun suara dimatikan.
           </p>
         </section>
 
-        <section className="surface-raised flex flex-col p-6">
+        <section className="surface flex flex-col p-6">
           <div className="flex items-start gap-3">
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-blue-400/25 bg-blue-500/10 text-blue-200">
-              <Database className="h-5 w-5" />
-            </span>
+            <Database className="mt-1 h-5 w-5 text-muted-foreground" />
             <div>
-              <h2 className="font-display text-xl font-semibold text-white">Data lokal</h2>
+              <h2 className="font-display text-xl font-semibold text-paper">Data lokal</h2>
               <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
                 Bank soal, kategori, permainan berjalan, dan riwayat disimpan di IndexedDB pada
                 browser ini.
@@ -144,17 +141,17 @@ export default function SettingsPage() {
             </div>
           </div>
 
-          <div className="mt-5 grid gap-2 text-sm text-slate-300">
+          <div className="mt-5 grid gap-2 text-sm text-paper/80">
             <div className="flex items-center gap-2.5">
               <ShieldCheck className="h-4 w-4 text-emerald-300" />
               Tidak ada data yang dikirim ke server.
             </div>
             <div className="flex items-center gap-2.5">
-              <WifiOff className="h-4 w-4 text-blue-300" />
+              <WifiOff className="h-4 w-4 text-muted-foreground" />
               Gameplay tetap berjalan saat koneksi internet putus.
             </div>
             <div className="flex items-center gap-2.5">
-              <Sparkles className="h-4 w-4 text-gold-200" />
+              <AlertTriangle className="h-4 w-4 text-muted-foreground" />
               Hapus data browser berarti menghapus data Family 100 di perangkat ini.
             </div>
           </div>
@@ -175,11 +172,9 @@ export default function SettingsPage() {
 
       <section className="surface mt-4 p-6">
         <div className="flex items-start gap-3">
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] text-blue-200">
-            <BookOpen className="h-5 w-5" />
-          </span>
+            <BookOpen className="mt-1 h-5 w-5 text-muted-foreground" />
           <div>
-            <h2 className="font-display text-xl font-semibold text-white">Aturan singkat</h2>
+            <h2 className="font-display text-xl font-semibold text-paper">Aturan singkat</h2>
             <p className="mt-1 text-sm text-muted-foreground">
               Ringkasan aturan final yang dipakai mesin permainan.
             </p>
@@ -190,21 +185,21 @@ export default function SettingsPage() {
           {RULES.map((rule) => (
             <details
               key={rule.title}
-              className="group rounded-xl border border-white/[0.08] bg-white/[0.025] p-4 open:border-blue-400/25 open:bg-blue-500/[0.06]"
+              className="group rounded-md border border-border bg-ink-950 p-4 open:border-signal/40"
             >
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-3 font-display text-sm font-semibold text-slate-100 [&::-webkit-details-marker]:hidden">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-3 font-display text-sm font-semibold text-paper [&::-webkit-details-marker]:hidden">
                 {rule.title}
-                <span className="text-lg font-normal text-blue-300 transition-transform group-open:rotate-45">
+                <span className="text-lg font-normal text-muted-foreground transition-transform group-open:rotate-45">
                   +
                 </span>
               </summary>
-              <p className="mt-3 text-sm leading-relaxed text-slate-400">{rule.body}</p>
+              <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{rule.body}</p>
             </details>
           ))}
         </div>
       </section>
 
-      <div className="mt-4 flex items-start gap-2.5 rounded-2xl border border-gold-300/15 bg-gold-400/[0.05] p-4 text-xs leading-relaxed text-gold-100/80">
+      <div className="mt-4 flex items-start gap-2.5 rounded-lg border border-gold-300/15 bg-gold-400/[0.05] p-4 text-xs leading-relaxed text-gold-100/80">
         <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-gold-200" />
         <p>
           Aturan bisnis di atas adalah baseline MVP. Perubahan aturan harus melalui revisi

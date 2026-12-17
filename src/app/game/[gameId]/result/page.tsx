@@ -15,7 +15,7 @@ export default function NestedGameResultPage() {
   if (!gameId) {
     return (
       <div className="mx-auto flex min-h-[60vh] w-full max-w-2xl flex-col items-center justify-center px-6 text-center">
-        <h1 className="font-display text-2xl font-bold text-white">Hasil tidak dapat dibuka</h1>
+        <h1 className="font-display text-2xl font-bold text-paper">Hasil tidak dapat dibuka</h1>
         <p className="mt-2 text-sm text-muted-foreground">ID permainan tidak valid.</p>
         <Link href="/dashboard" className={cn(buttonVariants({ variant: "gold" }), "mt-6")}>
           <Home className="h-4 w-4" />

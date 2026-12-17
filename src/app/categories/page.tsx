@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { FolderOpen, Pencil, Plus, Tag, Trash2 } from "lucide-react";
+import { FolderOpen, Pencil, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { EmptyState } from "@/components/shared/empty-state";
@@ -70,11 +70,9 @@ export default function CategoriesPage() {
 
       <div className="mt-6 flex flex-wrap gap-2.5">
         <Badge variant="outline">
-          <Tag className="h-3 w-3" />
           {categories?.length ?? 0} kategori
         </Badge>
         <Badge variant="outline">
-          <FolderOpen className="h-3 w-3" />
           {totalUsed} sedang digunakan
         </Badge>
       </div>
@@ -90,7 +88,7 @@ export default function CategoriesPage() {
           className="mt-8"
           icon={FolderOpen}
           title="Belum ada kategori"
-          description="Mulai dengan satu kategori, misalnya Sehari-hari atau Makanan & Minuman, lalu isi bank soal di dalamnya."
+          description="Mulai dengan satu kategori, misalnya Tokoh Alkitab, lalu isi bank soal di dalamnya."
           action={
             <Button variant="gold" onClick={openCreate}>
               <Plus className="h-4 w-4" />
@@ -99,62 +97,55 @@ export default function CategoriesPage() {
           }
         />
       ) : (
-        <div className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="mt-8 divide-y divide-border overflow-hidden rounded-lg border border-border">
           {categories.map((category) => {
             const questionCount = usage?.[category.id] ?? 0;
             return (
               <article
                 key={category.id}
-                className="surface-raised group flex flex-col p-5 transition-all duration-300 hover:-translate-y-0.5 hover:border-blue-400/25"
+                className="flex flex-col gap-3 bg-ink-900 px-4 py-4 sm:flex-row sm:items-center"
                 data-testid={`category-card-${category.id}`}
               >
-                <div className="flex items-start justify-between gap-3">
-                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-gold-300/25 bg-gold-400/10 text-gold-200">
-                    <Tag className="h-5 w-5" />
-                  </span>
-                  <Badge variant={questionCount > 0 ? "default" : "muted"}>
-                    {questionCount} pertanyaan
-                  </Badge>
-                </div>
-
-                <div className="mt-4 flex-1">
-                  <h2 className="font-display text-xl font-semibold text-white">{category.name}</h2>
-                  <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h2 className="font-display text-lg font-semibold text-paper">{category.name}</h2>
+                    <Badge variant={questionCount > 0 ? "default" : "muted"}>
+                      {questionCount} pertanyaan
+                    </Badge>
+                  </div>
+                  <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
                     {category.description || "Belum ada deskripsi untuk kategori ini."}
                   </p>
-                </div>
-
-                <div className="mt-5 flex items-center justify-between border-t border-white/[0.07] pt-4">
-                  <span className="text-[0.7rem] text-slate-500">
+                  <p className="mt-1 text-[0.7rem] text-muted-foreground">
                     Dibuat {formatDate(category.createdAt)}
-                  </span>
-                  <div className="flex items-center gap-1">
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon-sm"
-                      aria-label={`Edit kategori ${category.name}`}
-                      onClick={() => openEdit(category)}
-                    >
-                      <Pencil />
-                    </Button>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon-sm"
-                      aria-label={`Hapus kategori ${category.name}`}
-                      title={
-                        questionCount > 0
-                          ? "Kategori masih dipakai pertanyaan. Pindahkan atau hapus pertanyaannya dulu."
-                          : "Hapus kategori"
-                      }
-                      disabled={questionCount > 0}
-                      onClick={() => setDeleteTarget(category)}
-                      className="hover:bg-red-500/15 hover:text-red-200"
-                    >
-                      <Trash2 />
-                    </Button>
-                  </div>
+                  </p>
+                </div>
+                <div className="flex items-center gap-1">
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon-sm"
+                    aria-label={`Edit kategori ${category.name}`}
+                    onClick={() => openEdit(category)}
+                  >
+                    <Pencil />
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon-sm"
+                    aria-label={`Hapus kategori ${category.name}`}
+                    title={
+                      questionCount > 0
+                        ? "Kategori masih dipakai pertanyaan. Pindahkan atau hapus pertanyaannya dulu."
+                        : "Hapus kategori"
+                    }
+                    disabled={questionCount > 0}
+                    onClick={() => setDeleteTarget(category)}
+                    className="hover:bg-red-500/15 hover:text-red-200"
+                  >
+                    <Trash2 />
+                  </Button>
                 </div>
               </article>
             );

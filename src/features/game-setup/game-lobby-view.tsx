@@ -50,7 +50,7 @@ export function GameLobbyView({ gameId }: GameLobbyViewProps) {
   if (error) {
     return (
       <div className="mx-auto flex min-h-[50vh] w-full max-w-xl flex-col items-center justify-center px-6 text-center">
-        <h1 className="font-display text-2xl font-bold text-white">Lobby tidak dapat dibuka</h1>
+        <h1 className="font-display text-2xl font-bold text-paper">Lobby tidak dapat dibuka</h1>
         <p className="mt-2 text-sm text-muted-foreground">{error}</p>
         <Link href="/dashboard" className={cn(buttonVariants({ variant: "gold" }), "mt-6")}>
           Kembali ke Dashboard
@@ -61,7 +61,7 @@ export function GameLobbyView({ gameId }: GameLobbyViewProps) {
 
   if (!game) {
     return (
-      <div className="mx-auto w-full max-w-[1100px] px-4 py-10 text-sm text-slate-400">
+      <div className="mx-auto w-full max-w-[1100px] px-4 py-10 text-sm text-muted-foreground">
         Memuat persiapan permainan...
       </div>
     );
@@ -84,9 +84,9 @@ export function GameLobbyView({ gameId }: GameLobbyViewProps) {
       />
 
       <section className="mt-8 grid gap-4 lg:grid-cols-2">
-        <article className="surface-raised p-6">
+        <article className="surface p-6">
           <Badge variant="gold">Laptop · privat</Badge>
-          <h2 className="mt-3 font-display text-2xl font-bold text-white">Judge Panel</h2>
+          <h2 className="mt-3 font-display text-2xl font-bold text-paper">Judge Panel</h2>
           <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
             Juri melihat kunci jawaban, alias, input peserta, dan seluruh kontrol permainan.
           </p>
@@ -102,9 +102,9 @@ export function GameLobbyView({ gameId }: GameLobbyViewProps) {
           )}
         </article>
 
-        <article className="surface-raised p-6">
+        <article className="surface p-6">
           <Badge>Proyektor · publik</Badge>
-          <h2 className="mt-3 font-display text-2xl font-bold text-white">Public Display</h2>
+          <h2 className="mt-3 font-display text-2xl font-bold text-paper">Public Display</h2>
           <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
             Peserta hanya melihat pertanyaan, jawaban yang sudah terbuka, skor, dan strike.
           </p>
@@ -116,11 +116,14 @@ export function GameLobbyView({ gameId }: GameLobbyViewProps) {
       </section>
 
       <section className="surface mt-4 p-5">
-        <div className="flex items-center gap-2 text-sm text-slate-300">
-          <Swords className="h-4 w-4 text-gold-200" />
-          {game.teamAName} vs {game.teamBName} · {game.totalRounds} ronde
+        <div className="flex items-center gap-2 text-sm text-paper">
+          <Swords className="h-4 w-4 text-muted-foreground" />
+          <span className="text-teamA">{game.teamAName}</span>
+          <span className="text-muted-foreground">vs</span>
+          <span className="text-teamB">{game.teamBName}</span>
+          <span className="text-muted-foreground">· {game.totalRounds} ronde</span>
         </div>
-        <p className="mt-2 text-xs leading-relaxed text-slate-500">
+        <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
           Setelah kedua jendela terbuka, uji satu jawaban di Judge Panel dan pastikan Public Display ikut berubah.
         </p>
       </section>

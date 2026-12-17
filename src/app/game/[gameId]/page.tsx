@@ -17,14 +17,14 @@ export default function GamePage() {
 
   if (!gameId) {
     return (
-      <div className="flex min-h-dvh items-center justify-center bg-navy-950 px-6 text-center text-sm text-slate-400">
+      <div className="flex min-h-dvh items-center justify-center bg-ink-950 px-6 text-center text-sm text-muted-foreground">
         ID permainan tidak valid.
       </div>
     );
   }
 
   return (
-    <div className="flex min-h-dvh items-center justify-center bg-navy-950 text-sm text-slate-400">
+    <div className="flex min-h-dvh items-center justify-center bg-ink-950 text-sm text-muted-foreground">
       Membuka Judge Panel...
     </div>
   );

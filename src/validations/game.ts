@@ -1,8 +1,10 @@
 import { z } from "zod";
 
 import {
+  MAX_ANSWERS,
   MAX_ROUNDS,
   MAX_TEAM_NAME_LENGTH,
+  MIN_ANSWERS,
   MIN_ROUNDS,
   MIN_TEAM_NAME_LENGTH,
 } from "@/engine/game-rules";
@@ -76,7 +78,7 @@ export const roundSnapshotSchema = z.object({
   roundId: z.string().min(1),
   roundNumber: z.number().int().positive(),
   question: gameQuestionSchema,
-  answers: z.array(answerSnapshotSchema).min(3).max(8),
+  answers: z.array(answerSnapshotSchema).min(MIN_ANSWERS).max(MAX_ANSWERS),
 });
 
 const teamSchema = z.object({
@@ -124,7 +126,7 @@ export const gameStateSchema = z
     currentRound: z.number().int().min(1),
     currentRoundId: z.string().min(1),
     currentQuestion: gameQuestionSchema,
-    answers: z.array(answerSnapshotSchema).min(3).max(8),
+    answers: z.array(answerSnapshotSchema).min(MIN_ANSWERS).max(MAX_ANSWERS),
     teams: z.array(teamSchema).length(2),
     activeTeamId: z.string().nullable(),
     mainTeamId: z.string().nullable(),

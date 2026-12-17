@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
-import { CheckCircle2, Info, Search, Sparkles, XCircle } from "lucide-react";
+import { CheckCircle2, Info, Search, XCircle } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -166,11 +166,11 @@ export function AnswerInput({ game, busy }: AnswerInputProps) {
   const canMarkWrong = canAnswer && !busy && hasSubmitted && matchResult?.status !== "already_revealed";
 
   return (
-    <section className="surface-raised p-3.5" aria-label="Input jawaban host">
+    <section className="surface p-3.5" aria-label="Input jawaban host">
       <div className="mb-2.5 flex items-center justify-between gap-2">
-        <p className="eyebrow text-blue-200/70">Input Jawaban</p>
+        <p className="eyebrow">Input Jawaban</p>
         {!canAnswer ? (
-          <span className="rounded-full border border-white/10 bg-white/[0.04] px-2 py-0.5 text-[0.6rem] font-semibold uppercase tracking-[0.14em] text-slate-500">
+          <span className="rounded-sm border border-border bg-ink-950 px-2 py-0.5 text-[0.6rem] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
             Input terkunci
           </span>
         ) : null}
@@ -213,7 +213,7 @@ export function AnswerInput({ game, busy }: AnswerInputProps) {
         </p>
       ) : null}
 
-      <div className="mt-2.5 min-h-[1.25rem] text-xs leading-relaxed text-slate-500" aria-live="polite">
+      <div className="mt-2.5 min-h-[1.25rem] text-xs leading-relaxed text-muted-foreground" aria-live="polite">
         {!canAnswer ? (
           <span>
             {game.gameStatus === "ROUND_COMPLETED"
@@ -248,19 +248,18 @@ export function AnswerInput({ game, busy }: AnswerInputProps) {
               {matchResult.candidates.map((candidate, index) => (
                 <div
                   key={candidate.answerId}
-                  className="rounded-xl border border-gold-300/30 bg-gold-400/[0.08] p-3"
+                  className="rounded-md border border-signal/40 bg-signal/10 p-3"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
-                      <p className="text-[0.6rem] font-bold uppercase tracking-[0.18em] text-gold-200/75">
-                        <Sparkles className="mr-1 inline h-3 w-3" />
+                      <p className="text-[0.6rem] font-bold uppercase tracking-[0.12em] text-signal">
                         Cocok dengan jawaban
                       </p>
-                      <p className="mt-1 truncate font-display text-base font-semibold text-white">
+                      <p className="mt-1 truncate font-display text-base font-semibold text-paper">
                         {candidate.answerText}
                       </p>
                     </div>
-                    <span className="shrink-0 font-display text-xl font-extrabold text-gold-200">
+                    <span className="score-digit shrink-0 font-display text-xl font-extrabold text-signal">
                       {candidate.points}
                     </span>
                   </div>
@@ -278,7 +277,7 @@ export function AnswerInput({ game, busy }: AnswerInputProps) {
                 </div>
               ))}
               {matchResult.candidates.length > 1 ? (
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-muted-foreground">
                   Lebih dari satu jawaban cocok. Pilih jawaban yang dimaksud peserta.
                 </p>
               ) : null}
@@ -286,12 +285,12 @@ export function AnswerInput({ game, busy }: AnswerInputProps) {
           ) : matchResult.status === "already_revealed" ? (
             <div
               role="status"
-              className="flex items-start gap-2.5 rounded-xl border border-blue-300/20 bg-blue-500/[0.08] p-3 text-xs leading-relaxed text-blue-100"
+              className="flex items-start gap-2.5 rounded-md border border-border bg-ink-950 p-3 text-xs leading-relaxed text-paper"
             >
-              <Info className="mt-0.5 h-4 w-4 shrink-0" />
+              <Info className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
               <div>
                 <p className="font-semibold">Jawaban sudah dibuka</p>
-                <p className="mt-0.5 text-blue-100/70">
+                <p className="mt-0.5 text-muted-foreground">
                   {matchResult.revealedCandidates.map((candidate) => candidate.answerText).join(", ")} sudah
                   ada di papan dan tidak dapat menghasilkan poin lagi. Minta jawaban lain dari peserta.
                 </p>
@@ -300,7 +299,7 @@ export function AnswerInput({ game, busy }: AnswerInputProps) {
           ) : (
             <div
               role="status"
-              className="flex items-start gap-2.5 rounded-xl border border-red-400/25 bg-red-500/[0.08] p-3 text-xs leading-relaxed text-red-100"
+              className="flex items-start gap-2.5 rounded-md border border-red-500/40 bg-red-500/10 p-3 text-xs leading-relaxed text-red-100"
             >
               <XCircle className="mt-0.5 h-4 w-4 shrink-0" />
               <div>
@@ -314,11 +313,11 @@ export function AnswerInput({ game, busy }: AnswerInputProps) {
           )}
 
           {hasSubmitted && matchResult?.status === "no_match" ? (
-            <div className="space-y-2 rounded-xl border border-gold-300/20 bg-gold-400/[0.06] p-3">
-              <p className="text-[0.62rem] font-bold uppercase tracking-[0.16em] text-gold-200/80">
+            <div className="space-y-2 rounded-md border border-border bg-ink-950 p-3">
+              <p className="text-[0.62rem] font-bold uppercase tracking-[0.12em] text-muted-foreground">
                 Override Manual
               </p>
-              <p className="text-xs leading-relaxed text-slate-400">
+              <p className="text-xs leading-relaxed text-muted-foreground">
                 Jika juri menerima jawaban ini, pilih kunci jawaban yang dimaksud peserta.
               </p>
               <div className="grid gap-1.5">
@@ -332,8 +331,8 @@ export function AnswerInput({ game, busy }: AnswerInputProps) {
                       onClick={() => setOverrideAnswerId(answer.id)}
                       className={`rounded-lg border px-3 py-2 text-left text-sm ${
                         overrideAnswerId === answer.id
-                          ? "border-gold-300/50 bg-gold-400/10 text-white"
-                          : "border-white/10 bg-white/[0.03] text-slate-200"
+                          ? "border-signal bg-signal/10 text-paper"
+                          : "border-border bg-ink-900 text-paper"
                       }`}
                       data-testid={`override-answer-${answer.id}`}
                     >

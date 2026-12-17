@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
-const TRAVEL_QUESTION = "setup-question-seed-q-travel";
+const DAUD_QUESTION = "setup-question-seed-q-daud";
+const DAUD_PROMPT = "Sebutkan 1 kata kunci yang paling menggambarkan sosok Daud!";
 
 async function chooseRoundCount(page: Page, label: string) {
   await page.getByTestId("round-count").click();
@@ -14,7 +15,7 @@ async function checkAnswer(page: Page, text: string) {
 
 async function startOneRoundGame(page: Page, options: { names?: boolean; mobile?: boolean } = {}) {
   await page.goto("/game/setup");
-  await expect(page.getByTestId(TRAVEL_QUESTION)).toBeVisible();
+  await expect(page.getByTestId(DAUD_QUESTION)).toBeVisible();
 
   if (options.names !== false) {
     await page.getByTestId("team-a-name").fill("Tim Biru");
@@ -22,7 +23,7 @@ async function startOneRoundGame(page: Page, options: { names?: boolean; mobile?
   }
 
   await chooseRoundCount(page, "1 ronde");
-  await page.getByTestId(TRAVEL_QUESTION).click();
+  await page.getByTestId(DAUD_QUESTION).click();
   const start = page.getByTestId(options.mobile ? "start-game-mobile" : "start-game");
   await expect(start).toBeEnabled();
   await start.click();
@@ -39,34 +40,34 @@ test.describe("Family 100 gameplay", () => {
     await startOneRoundGame(page);
 
     await expect(page.getByTestId("current-question")).toContainText(
-      "Sebutkan sesuatu yang biasa dibawa saat bepergian.",
+      DAUD_PROMPT,
     );
     await expect(page.getByTestId("turn-indicator")).toContainText("Giliran Face Off");
     await expect(page.getByTestId("turn-indicator")).toContainText("Tim Biru");
 
     // Face off: Team A answers with an alias, Team B with a canonical answer.
-    await checkAnswer(page, "HP");
-    await expect(page.getByTestId("match-result")).toContainText("Handphone");
+    await checkAnswer(page, "Lawan Goliat");
+    await expect(page.getByTestId("match-result")).toContainText("Mengalahkan Goliat");
     await page.getByTestId("confirm-answer").click();
     await expect(page.getByTestId("answer-slot-1")).toHaveAttribute("data-revealed", "true");
-    await expect(page.getByTestId("round-points")).toContainText("30");
+    await expect(page.getByTestId("round-points")).toContainText("26");
     await expect(page.getByTestId("turn-indicator")).toContainText("Tim Emas");
 
-    await checkAnswer(page, "Dompet");
+    await checkAnswer(page, "Gembala Domba");
     await page.getByTestId("confirm-answer").click();
     await expect(page.getByTestId("answer-slot-2")).toHaveAttribute("data-revealed", "true");
     await expect(page.getByTestId("start-main-play")).toBeVisible();
-    await expect(page.getByTestId("round-points")).toContainText("55");
+    await expect(page.getByTestId("round-points")).toContainText("44");
 
     await page.getByTestId("start-main-play").click();
     await expect(page.getByTestId("add-strike")).toBeVisible();
     await expect(page.getByTestId("turn-indicator")).toContainText("Giliran Menjawab");
 
     // Team A finds one more answer; the score stays untouched until confirmation.
-    await checkAnswer(page, "Kunci");
+    await checkAnswer(page, "Raja Israel");
     await page.getByTestId("confirm-answer").click();
     await expect(page.getByTestId("answer-slot-3")).toHaveAttribute("data-revealed", "true");
-    await expect(page.getByTestId("round-points")).toContainText("75");
+    await expect(page.getByTestId("round-points")).toContainText("58");
 
     for (let index = 1; index <= 3; index += 1) {
       await page.getByTestId("add-strike").click();
@@ -79,14 +80,14 @@ test.describe("Family 100 gameplay", () => {
     await expect(page.getByTestId("turn-indicator")).toContainText("Tim Emas");
     await expect(page.locator('[data-testid^="strike-mark-"]')).toHaveCount(3);
 
-    // Team B steals with an alias of "Botol minum".
-    await checkAnswer(page, "Tumbler");
+    // Team B steals with an alias of "Umban dan Batu Licin".
+    await checkAnswer(page, "Ketapel");
     await page.getByTestId("confirm-answer").click();
 
     const dialog = page.getByTestId("round-complete-dialog");
     await expect(dialog).toBeVisible();
     await expect(page.getByTestId("round-winner-name")).toHaveText("Tim Emas");
-    await expect(dialog).toContainText("90");
+    await expect(dialog).toContainText("66");
     // Points are not on the team scores yet.
     await expect(dialog).toContainText("Skor Saat Ini");
     await expect(dialog).toContainText("Konfirmasi Hasil Ronde");
@@ -100,9 +101,9 @@ test.describe("Family 100 gameplay", () => {
     await expect(page.getByTestId("result-page")).toBeVisible();
     await expect(page.getByTestId("winner-title")).toContainText("Tim Emas menang!");
     await expect(page.getByTestId("final-score-team-a")).toContainText("0");
-    await expect(page.getByTestId("final-score-team-b")).toContainText("90");
+    await expect(page.getByTestId("final-score-team-b")).toContainText("66");
     await expect(page.getByTestId("round-row-1")).toContainText("Tim Emas");
-    await expect(page.getByTestId("round-row-1")).toContainText("+90");
+    await expect(page.getByTestId("round-row-1")).toContainText("+66");
     await expect(page.getByTestId("result-page")).toContainText("Durasi");
 
     const resultUrl = page.url();
@@ -111,7 +112,7 @@ test.describe("Family 100 gameplay", () => {
     await page.goto("/history");
     const historyRow = page.locator("article", { hasText: "Tim Biru" }).first();
     await expect(historyRow).toContainText("Tim Emas");
-    await expect(historyRow).toContainText("90");
+    await expect(historyRow).toContainText("66");
     await expect(historyRow.getByRole("link", { name: "Lihat Hasil" })).toBeVisible();
     await historyRow.getByRole("link", { name: "Lihat Hasil" }).click();
     await expect(page).toHaveURL(resultUrl);
@@ -122,7 +123,7 @@ test.describe("Family 100 gameplay", () => {
     await expect(page.getByTestId("team-a-name")).toHaveValue("Tim Biru");
     await expect(page.getByTestId("team-b-name")).toHaveValue("Tim Emas");
     await expect(page.getByTestId("round-count")).toContainText("1 ronde");
-    await expect(page.getByTestId(TRAVEL_QUESTION)).toHaveAttribute("aria-checked", "true");
+    await expect(page.getByTestId(DAUD_QUESTION)).toHaveAttribute("aria-checked", "true");
 
     // Desktop host layout does not scroll while playing.
     await startOneRoundGame(page);
@@ -136,19 +137,19 @@ test.describe("Family 100 gameplay", () => {
   test("menyimpan progres setelah refresh, mendukung pause, undo, keluar, dan continue", async ({ page }) => {
     await startOneRoundGame(page);
 
-    await checkAnswer(page, "HP");
+    await checkAnswer(page, "Lawan Goliat");
     await page.getByTestId("confirm-answer").click();
-    await expect(page.getByTestId("round-points")).toContainText("30");
+    await expect(page.getByTestId("round-points")).toContainText("26");
 
     // Refresh in the middle of Face Off.
     await page.reload();
     await expect(page.getByTestId("answer-input")).toBeVisible({ timeout: 30_000 });
     await expect(page.getByTestId("current-question")).toContainText(
-      "Sebutkan sesuatu yang biasa dibawa saat bepergian.",
+      DAUD_PROMPT,
     );
     await expect(page.getByTestId("answer-slot-1")).toHaveAttribute("data-revealed", "true");
-    await expect(page.getByTestId("answer-slot-1")).toContainText("Handphone");
-    await expect(page.getByTestId("round-points")).toContainText("30");
+    await expect(page.getByTestId("answer-slot-1")).toContainText("Mengalahkan Goliat");
+    await expect(page.getByTestId("round-points")).toContainText("26");
     await expect(page.getByTestId("turn-indicator")).toContainText("Tim Emas");
     await expect(page.getByTestId("undo-button")).toHaveAttribute("aria-label", /1 tersedia/);
 
@@ -170,7 +171,7 @@ test.describe("Family 100 gameplay", () => {
     // Leave to the dashboard, reload, then continue from the saved game.
     await page.getByTestId("exit-game").click();
     await page.waitForURL(/\/dashboard/);
-    await expect(page.getByRole("heading", { name: "Panggung yang masih menyala" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Lanjutkan dari sini" })).toBeVisible();
     await page.reload();
     await page.waitForLoadState("networkidle");
     const continueLink = page.locator("#continue a", { hasText: "Lanjutkan" }).first();
@@ -180,7 +181,7 @@ test.describe("Family 100 gameplay", () => {
     await expect(page.getByTestId("answer-input")).toBeVisible({ timeout: 30_000 });
     await expect(page.getByTestId("round-points")).toContainText("0");
     await expect(page.getByTestId("current-question")).toContainText(
-      "Sebutkan sesuatu yang biasa dibawa saat bepergian.",
+      DAUD_PROMPT,
     );
   });
 });
@@ -192,8 +193,8 @@ test.describe("Judge Panel dan Public Display", () => {
   }) => {
     await startOneRoundGame(page);
     await expect(page.getByTestId("answer-key")).toBeVisible();
-    await expect(page.getByTestId("answer-key-1")).toContainText("Handphone");
-    await expect(page.getByTestId("answer-key-1")).toContainText("Ponsel");
+    await expect(page.getByTestId("answer-key-1")).toContainText("Mengalahkan Goliat");
+    await expect(page.getByTestId("answer-key-1")).toContainText("Lawan Goliat");
     await expect(page.getByTestId("decision-log")).toBeVisible();
 
     const gameId = page.url().match(/\/game\/(game_[^/]+)\/judge/)?.[1];
@@ -203,23 +204,23 @@ test.describe("Judge Panel dan Public Display", () => {
     await display.goto(`/game/${gameId}/display`);
     await expect(display.getByTestId("public-display")).toBeVisible({ timeout: 30_000 });
     await expect(display.getByTestId("current-question")).toContainText(
-      "Sebutkan sesuatu yang biasa dibawa saat bepergian.",
+      DAUD_PROMPT,
     );
     await expect(display.getByTestId("answer-input")).toHaveCount(0);
     await expect(display.getByTestId("answer-key")).toHaveCount(0);
     await expect(display.getByTestId("decision-log")).toHaveCount(0);
-    await expect(display.locator("body")).not.toContainText("Ponsel");
+    await expect(display.locator("body")).not.toContainText("Lawan Goliat");
     await expect(display.getByTestId("answer-slot-1")).toHaveAttribute("data-revealed", "false");
-    await expect(display.getByTestId("answer-slot-1")).not.toContainText("Handphone");
+    await expect(display.getByTestId("answer-slot-1")).not.toContainText("Mengalahkan Goliat");
 
-    await checkAnswer(page, "HP");
+    await checkAnswer(page, "Lawan Goliat");
     await page.getByTestId("confirm-answer").click();
     await expect(page.getByTestId("answer-slot-1")).toHaveAttribute("data-revealed", "true");
     await expect(display.getByTestId("answer-slot-1")).toHaveAttribute("data-revealed", "true", {
       timeout: 10_000,
     });
-    await expect(display.getByTestId("answer-slot-1")).toContainText("Handphone");
-    await expect(display.getByTestId("round-points")).toContainText("30");
+    await expect(display.getByTestId("answer-slot-1")).toContainText("Mengalahkan Goliat");
+    await expect(display.getByTestId("round-points")).toContainText("26");
 
     await display.close();
     await expect(page.getByTestId("answer-input")).toBeVisible();
@@ -236,7 +237,7 @@ test.describe("Judge Panel dan Public Display", () => {
     await startOneRoundGame(page);
     await checkAnswer(page, "kendaraan pribadi");
     await expect(page.getByTestId("manual-override")).toBeVisible();
-    await page.getByTestId("override-answer-seed-a-travel-1").click();
+    await page.getByTestId("override-answer-seed-a-daud-1").click();
     await page.getByTestId("manual-override").click();
     await expect(page.getByTestId("answer-slot-1")).toHaveAttribute("data-revealed", "true");
     await expect(page.getByTestId("decision-log")).toContainText("Override manual");
@@ -327,9 +328,9 @@ test.describe("Responsive", () => {
     expect(await horizontalOverflow()).toBeLessThanOrEqual(1);
 
     await page.goto("/game/setup");
-    await expect(page.getByTestId(TRAVEL_QUESTION)).toBeVisible();
+    await expect(page.getByTestId(DAUD_QUESTION)).toBeVisible();
     await chooseRoundCount(page, "1 ronde");
-    await page.getByTestId(TRAVEL_QUESTION).click();
+    await page.getByTestId(DAUD_QUESTION).click();
     const mobileStart = page.getByTestId("start-game-mobile");
     await expect(mobileStart).toBeVisible();
     await mobileStart.click();

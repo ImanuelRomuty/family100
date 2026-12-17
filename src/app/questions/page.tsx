@@ -226,9 +226,9 @@ export default function QuestionsPage() {
         </Badge>
       </div>
 
-      <div className="mt-6 flex flex-col gap-3 rounded-2xl border border-white/[0.08] bg-white/[0.025] p-3 sm:flex-row sm:items-center">
+      <div className="mt-6 flex flex-col gap-3 rounded-lg border border-border bg-ink-900 p-3 sm:flex-row sm:items-center">
         <div className="relative flex-1">
-          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
+          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
             value={search}
             onChange={(event) => setSearch(event.target.value)}
@@ -268,7 +268,7 @@ export default function QuestionsPage() {
         </div>
       </div>
 
-      <p className="mt-4 text-xs text-slate-500" aria-live="polite">
+      <p className="mt-4 text-xs text-muted-foreground" aria-live="polite">
         Menampilkan {filteredQuestions.length} dari {questions?.length ?? 0} pertanyaan
       </p>
 
@@ -316,7 +316,7 @@ export default function QuestionsPage() {
           }
         />
       ) : (
-        <div className="mt-5 grid items-start gap-4 lg:grid-cols-2">
+        <div className="mt-5 divide-y divide-border overflow-hidden rounded-lg border border-border">
           {filteredQuestions.map((question) => (
             <QuestionCard
               key={question.id}
@@ -329,9 +329,9 @@ export default function QuestionsPage() {
       )}
 
       {categories && categories.length === 0 ? (
-        <div className="mt-6 rounded-2xl border border-gold-300/20 bg-gold-400/[0.07] p-4 text-sm text-gold-100">
+        <div className="mt-6 rounded-lg border border-gold-300/20 bg-gold-400/[0.07] p-4 text-sm text-gold-100">
           Belum ada kategori.{" "}
-          <Link href="/categories" className="font-semibold underline underline-offset-2 hover:text-white">
+          <Link href="/categories" className="font-semibold underline underline-offset-2 hover:text-paper">
             Buat kategori
           </Link>{" "}
           sebelum menambahkan pertanyaan baru.
@@ -356,7 +356,7 @@ export default function QuestionsPage() {
         title="Hapus pertanyaan ini?"
         description={
           <span>
-            <span className="block font-medium text-slate-200">{deleteTarget?.questionText}</span>
+            <span className="block font-medium text-paper">{deleteTarget?.questionText}</span>
             <span className="mt-2 block">
               Pertanyaan dan {deleteTarget?.answers.length ?? 0} jawabannya akan dihapus dari bank
               soal. Permainan yang sudah berjalan atau tersimpan di riwayat tetap aman karena memakai
@@ -391,11 +391,16 @@ function QuestionCard({
   const aliasCount = question.answers.reduce((total, answer) => total + answer.aliases.length, 0);
 
   return (
-    <article className="surface-raised group p-5 transition-all duration-300 hover:border-blue-400/25 sm:p-6" data-testid={`question-card-${question.id}`}>
+    <article className="bg-ink-900 px-4 py-4 sm:px-5" data-testid={`question-card-${question.id}`}>
       <div className="flex items-start justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-2">
-          <Badge variant="default">{question.categoryName ?? "Tanpa kategori"}</Badge>
-          <Badge variant="muted">{question.answers.length} jawaban</Badge>
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge variant="default">{question.categoryName ?? "Tanpa kategori"}</Badge>
+            <Badge variant="muted">{question.answers.length} jawaban</Badge>
+          </div>
+          <h2 className="mt-2 font-display text-lg font-semibold leading-snug text-paper">
+            {question.questionText}
+          </h2>
         </div>
         <div className="flex shrink-0 items-center gap-1">
           <Button
@@ -420,35 +425,29 @@ function QuestionCard({
         </div>
       </div>
 
-      <h2 className="mt-4 font-display text-lg font-semibold leading-snug text-white">
-        {question.questionText}
-      </h2>
-
-      <div className="mt-4 space-y-1.5">
+      <div className="mt-3 space-y-1">
         {preview.map((answer, index) => (
           <div
             key={answer.id}
-            className="flex items-center justify-between gap-3 rounded-lg border border-white/[0.06] bg-white/[0.025] px-3 py-2 text-sm"
+            className="flex items-center justify-between gap-3 text-sm"
           >
-            <span className="min-w-0 truncate text-slate-200">
-              <span className="mr-2 font-display text-[0.65rem] font-bold text-slate-500">
+            <span className="min-w-0 truncate text-paper">
+              <span className="mr-2 font-display text-[0.65rem] font-bold text-muted-foreground">
                 {String(index + 1).padStart(2, "0")}
               </span>
               {answer.answerText}
             </span>
-            <span className="font-display text-sm font-bold text-gold-200">{answer.points}</span>
+            <span className="score-digit font-display text-sm font-bold text-signal">{answer.points}</span>
           </div>
         ))}
         {remaining > 0 ? (
-          <p className="px-1 pt-1 text-xs text-slate-500">+{remaining} jawaban lainnya</p>
+          <p className="text-xs text-muted-foreground">+{remaining} jawaban lainnya</p>
         ) : null}
       </div>
 
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.07] pt-4 text-xs text-slate-500">
-        <span>
-          {maxPoints} poin · {aliasCount} alias · {question.surveyCount} responden
-        </span>
-      </div>
+      <p className="mt-3 text-xs text-muted-foreground">
+        {maxPoints} poin · {aliasCount} alias · {question.surveyCount} responden
+      </p>
     </article>
   );
 }

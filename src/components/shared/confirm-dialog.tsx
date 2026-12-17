@@ -58,7 +58,7 @@ export function ConfirmDialog({
             className={cn(
               destructive
                 ? "bg-destructive text-destructive-foreground hover:bg-red-500"
-                : "bg-primary text-primary-foreground hover:bg-blue-500",
+                : "bg-primary text-primary-foreground hover:bg-gold-200",
             )}
           >
             {busy ? "Memproses..." : confirmLabel}

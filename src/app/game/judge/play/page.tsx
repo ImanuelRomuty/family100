@@ -10,7 +10,7 @@ function OfflineJudgePlayer() {
   const gameId = searchParams.get("id") ?? "";
   if (!gameId) {
     return (
-      <div className="flex min-h-dvh items-center justify-center bg-navy-950 text-sm text-slate-400">
+      <div className="flex min-h-dvh items-center justify-center bg-ink-950 text-sm text-muted-foreground">
         ID permainan tidak ada.
       </div>
     );
@@ -22,7 +22,7 @@ export default function OfflineJudgePage() {
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-dvh items-center justify-center bg-navy-950 text-sm text-slate-400">
+        <div className="flex min-h-dvh items-center justify-center bg-ink-950 text-sm text-muted-foreground">
           Menyiapkan Judge Panel...
         </div>
       }

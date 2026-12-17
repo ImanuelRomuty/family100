@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 function Skeleton({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
   return (
     <div
-      className={cn("animate-pulse rounded-xl bg-white/[0.07]", className)}
+      className={cn("animate-pulse rounded-md bg-ink-700", className)}
       {...props}
     />
   );

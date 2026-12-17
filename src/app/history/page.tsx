@@ -73,7 +73,7 @@ export default function HistoryPage() {
               <span
                 className={cn(
                   "rounded-full px-1.5 py-0.5 text-[0.65rem] font-bold",
-                  active ? "bg-white/15 text-white" : "bg-white/[0.06] text-slate-400",
+                  active ? "bg-ink-950/20 text-ink-950" : "bg-ink-800 text-muted-foreground",
                 )}
               >
                 {amount}
@@ -115,7 +115,7 @@ export default function HistoryPage() {
           }
         />
       ) : (
-        <div className="mt-6 space-y-3">
+        <div className="mt-6 overflow-hidden rounded-lg border border-border">
           {visible.map((game) => (
             <HistoryRow key={game.id} game={game} />
           ))}
@@ -131,32 +131,27 @@ function HistoryRow({ game }: { game: GameRecord }) {
   const date = completed ? game.finishedAt ?? game.updatedAt : game.updatedAt;
 
   return (
-    <article className="surface-raised flex flex-col gap-4 p-4 sm:p-5 lg:flex-row lg:items-center lg:gap-6">
-      <div className="flex min-w-0 flex-1 items-start gap-4">
-        <span
-          className={cn(
-            "flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border",
-            completed
-              ? "border-gold-300/25 bg-gold-400/10 text-gold-200"
-              : "border-blue-400/25 bg-blue-500/10 text-blue-200",
-          )}
-        >
-          {completed ? <Trophy className="h-5 w-5" /> : <Play className="h-5 w-5" />}
+    <article className="flex flex-col gap-4 border-b border-border bg-ink-900 px-4 py-4 last:border-b-0 lg:flex-row lg:items-center lg:gap-6">
+      <div className="flex min-w-0 flex-1 items-start gap-3">
+        <span className="mt-0.5 text-muted-foreground">
+          {completed ? <Trophy className="h-4 w-4" /> : <Play className="h-4 w-4" />}
         </span>
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
             <Badge variant={completed ? "gold" : game.status === "PAUSED" ? "destructive" : "default"}>
               {GAME_STATUS_LABELS[game.status]}
             </Badge>
-            <span className="inline-flex items-center gap-1.5 text-xs text-slate-500">
+            <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
               <CalendarDays className="h-3.5 w-3.5" />
               {formatDateTime(date)}
             </span>
           </div>
-          <h2 className="mt-2 truncate font-display text-lg font-semibold text-white">
-            {game.teamAName} <span className="text-slate-500">vs</span> {game.teamBName}
+          <h2 className="mt-2 truncate font-display text-lg font-semibold text-paper">
+            <span className="text-teamA">{game.teamAName}</span>{" "}
+            <span className="text-muted-foreground">vs</span>{" "}
+            <span className="text-teamB">{game.teamBName}</span>
           </h2>
-          <p className="mt-1 text-xs text-slate-500">
+          <p className="mt-1 text-xs text-muted-foreground">
             {completed
               ? outcome.isDraw
                 ? `Seri ${formatPoints(game.teamAScore)} — ${formatPoints(game.teamBScore)} setelah ${game.totalRounds} ronde`
@@ -169,19 +164,19 @@ function HistoryRow({ game }: { game: GameRecord }) {
       <div className="flex items-center justify-between gap-4 lg:justify-end">
         <div className="flex items-center gap-4">
           <div className="text-left lg:text-right">
-            <p className="max-w-[7rem] truncate text-[0.68rem] font-semibold uppercase tracking-[0.12em] text-blue-200/70">
+            <p className="max-w-[7rem] truncate text-[0.68rem] font-semibold uppercase tracking-[0.08em] text-teamA">
               {game.teamAName}
             </p>
-            <p className="score-digit font-display text-2xl font-extrabold text-white">
+            <p className="score-digit font-display text-2xl font-bold text-teamA">
               {formatPoints(game.teamAScore)}
             </p>
           </div>
-          <span className="font-display text-xs font-bold text-slate-500">—</span>
+          <span className="font-display text-xs font-bold text-muted-foreground">—</span>
           <div>
-            <p className="max-w-[7rem] truncate text-[0.68rem] font-semibold uppercase tracking-[0.12em] text-gold-200/70">
+            <p className="max-w-[7rem] truncate text-[0.68rem] font-semibold uppercase tracking-[0.08em] text-teamB">
               {game.teamBName}
             </p>
-            <p className="score-digit font-display text-2xl font-extrabold text-white">
+            <p className="score-digit font-display text-2xl font-extrabold text-teamB">
               {formatPoints(game.teamBScore)}
             </p>
           </div>

@@ -8,13 +8,10 @@ import {
   ArrowRight,
   CalendarDays,
   Clock,
-  Crown,
-  Handshake,
   History,
   Home,
   ListChecks,
   RotateCcw,
-  Trophy,
 } from "lucide-react";
 
 import { AnimatedNumber } from "@/components/shared/animated-number";
@@ -102,10 +99,10 @@ export function GameResultView({ gameId }: { gameId: string }) {
   if (state.status === "error") {
     return (
       <div className="mx-auto flex min-h-[65vh] w-full max-w-2xl flex-col items-center justify-center px-6 text-center">
-        <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-red-400/25 bg-red-500/10 text-red-200">
+        <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-lg border border-red-400/25 bg-red-500/10 text-red-200">
           <AlertTriangle className="h-6 w-6" />
         </div>
-        <h1 className="font-display text-2xl font-bold text-white">Hasil tidak dapat dibuka</h1>
+        <h1 className="font-display text-2xl font-bold text-paper">Hasil tidak dapat dibuka</h1>
         <p className="mt-2 text-sm text-muted-foreground">{state.message}</p>
         <Link href="/dashboard" className={cn(buttonVariants({ variant: "gold" }), "mt-6")}>
           <Home className="h-4 w-4" />
@@ -148,53 +145,32 @@ export function GameResultView({ gameId }: { gameId: string }) {
         initial={reducedMotion ? false : { opacity: 0, y: 18 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-        className="relative overflow-hidden rounded-[2rem] border border-gold-300/20 bg-gradient-to-b from-navy-800 via-navy-900 to-navy-950 px-5 py-9 text-center shadow-panel sm:px-10 sm:py-12"
+        className="relative overflow-hidden rounded-lg border border-border bg-ink-900 px-5 py-9 text-center sm:px-10 sm:py-12"
         data-testid="result-page"
       >
-        <div aria-hidden className="pointer-events-none absolute inset-0">
-          <div className="absolute left-1/2 top-0 h-72 w-[560px] -translate-x-1/2 -translate-y-1/3 rounded-full bg-gold-400/[0.14] blur-[100px]" />
-          <div className="absolute -left-24 bottom-0 h-64 w-64 rounded-full bg-blue-600/15 blur-[100px]" />
-          <div className="absolute inset-0 dot-grid opacity-20 [mask-image:radial-gradient(ellipse_at_center,black,transparent_78%)]" />
-        </div>
-
         <div className="relative">
           <Badge variant="gold" className="mb-5">
-            <Trophy className="h-3 w-3" />
             Permainan selesai
           </Badge>
-
-          <motion.div
-            initial={reducedMotion ? false : { scale: 0.6, opacity: 0, rotate: -10 }}
-            animate={{ scale: 1, opacity: 1, rotate: 0 }}
-            transition={{ type: "spring", stiffness: 210, damping: 18, delay: 0.1 }}
-            className="relative mx-auto flex h-24 w-24 items-center justify-center rounded-[1.7rem] border border-gold-300/35 bg-gradient-to-br from-gold-200 via-gold-400 to-amber-600 text-navy-950 shadow-glow-gold"
-          >
-            <div className="absolute inset-x-2 top-1.5 h-1/2 rounded-t-[1.2rem] bg-white/25" aria-hidden />
-            {outcome.isDraw ? (
-              <Handshake className="relative h-11 w-11" strokeWidth={1.7} />
-            ) : (
-              <Crown className="relative h-12 w-12" strokeWidth={1.8} />
-            )}
-          </motion.div>
 
           <p className="eyebrow mt-6 text-gold-200/70">
             {outcome.isDraw ? "Skor akhir imbang" : "Pemenang malam ini"}
           </p>
           <h1
-            className="mx-auto mt-2 max-w-3xl text-balance font-display text-4xl font-extrabold leading-[1.04] tracking-tight text-white sm:text-5xl lg:text-6xl"
+            className="mx-auto mt-2 max-w-3xl text-balance font-display text-4xl font-extrabold leading-[1.04] tracking-tight text-paper sm:text-5xl lg:text-6xl"
             data-testid="winner-title"
           >
             {outcome.isDraw ? (
               <>
-                Seri<span className="gold-text">!</span>
+                Seri<span className="text-signal">!</span>
               </>
             ) : (
               <>
-                <span className="gold-text text-shadow-gold">{outcome.winnerName}</span> menang!
+                <span className={winnerSide === "A" ? "text-teamA" : "text-teamB"}>{outcome.winnerName}</span> menang!
               </>
             )}
           </h1>
-          <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-slate-400">
+          <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-muted-foreground">
             {outcome.isDraw
               ? `Kedua tim menyelesaikan ${game.totalRounds} ronde dengan skor yang sama. Tidak ada yang kalah malam ini.`
               : `Skor akhir ${formatPoints(outcome.winnerScore)} — ${formatPoints(outcome.loserScore)} setelah ${game.totalRounds} ronde yang seru.`}
@@ -203,24 +179,24 @@ export function GameResultView({ gameId }: { gameId: string }) {
           <div className="mx-auto mt-8 grid max-w-3xl gap-3 sm:grid-cols-[1fr_auto_1fr] sm:items-center">
             <FinalScoreCard game={game} side="A" winner={winnerSide === "A"} />
             <div className="hidden flex-col items-center gap-1 px-2 sm:flex">
-              <span className="font-display text-xs font-bold uppercase tracking-[0.28em] text-slate-500">
+              <span className="font-display text-xs font-bold uppercase tracking-[0.28em] text-muted-foreground">
                 vs
               </span>
             </div>
             <FinalScoreCard game={game} side="B" winner={winnerSide === "B"} />
           </div>
 
-          <div className="mx-auto mt-8 flex max-w-3xl flex-wrap items-center justify-center gap-x-7 gap-y-3 text-xs text-slate-400">
+          <div className="mx-auto mt-8 flex max-w-3xl flex-wrap items-center justify-center gap-x-7 gap-y-3 text-xs text-muted-foreground">
             <span className="inline-flex items-center gap-2">
-              <CalendarDays className="h-4 w-4 text-blue-300" />
+              <CalendarDays className="h-4 w-4 text-muted-foreground" />
               {formatDateTime(game.finishedAt ?? game.updatedAt)}
             </span>
             <span className="inline-flex items-center gap-2">
-              <Clock className="h-4 w-4 text-blue-300" />
+              <Clock className="h-4 w-4 text-muted-foreground" />
               Durasi {formatDuration(durationMs)}
             </span>
             <span className="inline-flex items-center gap-2">
-              <ListChecks className="h-4 w-4 text-blue-300" />
+              <ListChecks className="h-4 w-4 text-muted-foreground" />
               {game.totalRounds} ronde dimainkan
             </span>
           </div>
@@ -250,7 +226,7 @@ export function GameResultView({ gameId }: { gameId: string }) {
         <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="eyebrow">Rincian skor</p>
-            <h2 className="mt-1 font-display text-2xl font-bold text-white">Skor per Ronde</h2>
+            <h2 className="mt-1 font-display text-2xl font-bold text-paper">Skor per Ronde</h2>
           </div>
           <Badge variant="outline">
             <CalendarDays className="h-3 w-3" />
@@ -259,7 +235,7 @@ export function GameResultView({ gameId }: { gameId: string }) {
         </div>
 
         <div className="surface overflow-hidden">
-          <div className="hidden grid-cols-[70px_minmax(0,1fr)_190px_110px] gap-3 border-b border-white/[0.07] px-5 py-3 text-[0.62rem] font-bold uppercase tracking-[0.16em] text-slate-500 sm:grid">
+          <div className="hidden grid-cols-[70px_minmax(0,1fr)_190px_110px] gap-3 border-b border-border px-5 py-3 text-[0.62rem] font-bold uppercase tracking-[0.16em] text-muted-foreground sm:grid">
             <span>Ronde</span>
             <span>Pertanyaan</span>
             <span>Pemenang Ronde</span>
@@ -276,7 +252,7 @@ export function GameResultView({ gameId }: { gameId: string }) {
       <section className="mt-8" data-testid="discovered-answers">
         <div className="mb-4">
           <p className="eyebrow">Jawaban ditemukan</p>
-          <h2 className="mt-1 font-display text-2xl font-bold text-white">Riwayat Jawaban</h2>
+          <h2 className="mt-1 font-display text-2xl font-bold text-paper">Riwayat Jawaban</h2>
         </div>
         <div className="space-y-4">
           {sortedRounds.map((round) => {
@@ -286,20 +262,20 @@ export function GameResultView({ gameId }: { gameId: string }) {
               .sort((a, b) => a.displayOrder - b.displayOrder);
             return (
               <article key={`${round.id}-answers`} className="surface p-4 sm:p-5">
-                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">
+                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">
                   Ronde {round.roundNumber}
                 </p>
-                <p className="mt-1 text-sm text-slate-200">{round.questionSnapshot.questionText}</p>
+                <p className="mt-1 text-sm text-paper">{round.questionSnapshot.questionText}</p>
                 {found.length === 0 ? (
-                  <p className="mt-3 text-sm text-slate-500">Tidak ada jawaban yang terbuka pada ronde ini.</p>
+                  <p className="mt-3 text-sm text-muted-foreground">Tidak ada jawaban yang terbuka pada ronde ini.</p>
                 ) : (
                   <ul className="mt-3 grid gap-2 sm:grid-cols-2">
                     {found.map((answer) => (
                       <li
                         key={answer.id}
-                        className="flex items-center justify-between rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2"
+                        className="flex items-center justify-between rounded-md border border-border bg-ink-950 px-3 py-2"
                       >
-                        <span className="truncate text-sm text-white">{answer.answerText}</span>
+                        <span className="truncate text-sm text-paper">{answer.answerText}</span>
                         <span className="font-display text-sm font-bold text-gold-200">{answer.points}</span>
                       </li>
                     ))}
@@ -311,14 +287,14 @@ export function GameResultView({ gameId }: { gameId: string }) {
         </div>
       </section>
 
-      <div className="mt-5 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500">
+      <div className="mt-5 flex flex-wrap items-center justify-between gap-3 text-xs text-muted-foreground">
         <p>
           {outcome.isDraw
             ? `Total poin yang dibagikan: ${formatPoints(game.teamAScore + game.teamBScore)}`
             : `${outcome.winnerName} mengumpulkan ${formatPoints(outcome.winnerScore)} poin dari ${game.totalRounds} ronde.`}
         </p>
         <div className="flex items-center gap-3">
-          <Link href="/history" className="inline-flex items-center gap-1.5 text-blue-300 hover:text-blue-200">
+          <Link href="/history" className="inline-flex items-center gap-1.5 text-signal hover:underline">
             <History className="h-3.5 w-3.5" />
             Riwayat Permainan
           </Link>
@@ -344,14 +320,14 @@ function FinalScoreCard({
   return (
     <div
       className={cn(
-        "relative flex min-w-0 items-center justify-between gap-3 rounded-2xl border px-4 py-4 text-left sm:px-5",
+        "relative flex min-w-0 items-center justify-between gap-3 rounded-lg border px-4 py-4 text-left sm:px-5",
         isA
           ? winner
-            ? "border-blue-300/60 bg-blue-500/[0.15] shadow-glow"
-            : "border-blue-400/20 bg-blue-500/[0.06]"
+            ? "border-teamA bg-teamA/10"
+            : "border-border bg-ink-950"
           : winner
-            ? "border-gold-300/60 bg-gold-400/[0.12] shadow-glow-gold"
-            : "border-gold-300/20 bg-gold-400/[0.05]",
+            ? "border-teamB bg-teamB/10"
+            : "border-border bg-ink-950",
       )}
       data-testid={`final-score-team-${side.toLowerCase()}`}
     >
@@ -359,19 +335,19 @@ function FinalScoreCard({
         <p
           className={cn(
             "text-[0.62rem] font-bold uppercase tracking-[0.18em]",
-            isA ? "text-blue-200/70" : "text-gold-200/70",
+            isA ? "text-teamA" : "text-teamB",
           )}
         >
           {winner ? "Pemenang" : "Tim"}
         </p>
-        <p className="mt-1 truncate font-display text-lg font-semibold text-white">{name}</p>
+        <p className="mt-1 truncate font-display text-lg font-semibold text-paper">{name}</p>
       </div>
       <AnimatedNumber
         value={score}
         duration={0.9}
         className={cn(
           "score-digit shrink-0 font-display text-4xl font-extrabold sm:text-5xl",
-          winner ? "gold-text" : "text-white",
+          isA ? "text-teamA" : "text-teamB",
         )}
       />
     </div>
@@ -387,14 +363,14 @@ function RoundResultRow({ round, game }: { round: GameRoundRecord; game: GameRec
       className="grid grid-cols-[52px_minmax(0,1fr)_auto] items-start gap-3 px-4 py-4 sm:grid-cols-[70px_minmax(0,1fr)_190px_110px] sm:items-center sm:px-5"
       data-testid={`round-row-${round.roundNumber}`}
     >
-      <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 bg-white/[0.04] font-display text-xs font-bold text-slate-300">
+      <span className="flex h-8 w-8 items-center justify-center rounded-md border border-border bg-ink-950 font-display text-xs font-bold text-paper">
         {String(round.roundNumber).padStart(2, "0")}
       </span>
       <div className="min-w-0">
-        <p className="text-sm leading-snug text-slate-200">
+        <p className="text-sm leading-snug text-paper">
           {round.questionSnapshot.questionText}
         </p>
-        <p className="mt-1 text-xs text-slate-500 sm:hidden">
+        <p className="mt-1 text-xs text-muted-foreground sm:hidden">
           {round.winnerTeamId ? `${winnerName} memenangkan ronde` : "Ronde selesai"}
         </p>
       </div>
@@ -402,17 +378,17 @@ function RoundResultRow({ round, game }: { round: GameRoundRecord; game: GameRec
         <span
           className={cn(
             "h-2 w-2 shrink-0 rounded-full",
-            winnerIsA ? "bg-blue-400" : "bg-gold-300",
+            winnerIsA ? "bg-teamA" : "bg-teamB",
           )}
           aria-hidden
         />
-        <span className="truncate text-sm font-medium text-slate-200">{winnerName}</span>
+        <span className="truncate text-sm font-medium text-paper">{winnerName}</span>
       </div>
       <div className="text-right">
-        <span className="font-display text-lg font-extrabold text-gold-200">
+        <span className="font-display text-lg font-bold text-signal">
           +{round.roundPoints}
         </span>
-        <span className="mt-0.5 block text-[0.6rem] font-semibold uppercase tracking-[0.14em] text-slate-500 sm:hidden">
+        <span className="mt-0.5 block text-[0.6rem] font-semibold uppercase tracking-[0.14em] text-muted-foreground sm:hidden">
           poin
         </span>
       </div>

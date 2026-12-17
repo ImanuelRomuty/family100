@@ -16,7 +16,7 @@ function OfflinePlayRedirect() {
   }, [gameId, router]);
 
   return (
-    <div className="flex min-h-dvh items-center justify-center bg-navy-950 text-sm text-slate-400">
+    <div className="flex min-h-dvh items-center justify-center bg-ink-950 text-sm text-muted-foreground">
       Membuka Judge Panel...
     </div>
   );
@@ -24,7 +24,7 @@ function OfflinePlayRedirect() {
 
 export default function OfflinePlayPage() {
   return (
-    <Suspense fallback={<div className="flex min-h-dvh items-center justify-center bg-navy-950" />}>
+    <Suspense fallback={<div className="flex min-h-dvh items-center justify-center bg-ink-950" />}>
       <OfflinePlayRedirect />
     </Suspense>
   );

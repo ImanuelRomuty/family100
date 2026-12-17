@@ -4,17 +4,18 @@ import { Swords, Trophy, Zap } from "lucide-react";
 
 import { getFaceOffProgress, getTeamName } from "@/engine/game-rules";
 import { cn } from "@/lib/utils";
-import type { GameState, TeamId } from "@/types";
+import { TEAM_A_ID, type GameState, type TeamId } from "@/types";
 
 interface TurnIndicatorProps {
   game: GameState;
+  size?: "default" | "display";
 }
 
 interface TurnContent {
   label: string;
   teamId: TeamId | null;
   description: string;
-  tone: "blue" | "gold" | "red" | "goldWinner" | "muted";
+  tone: "team" | "steal" | "winner" | "muted";
   icon: "swords" | "zap" | "trophy";
 }
 
@@ -27,7 +28,7 @@ function resolveTurn(game: GameState): TurnContent {
           label: "Face Off selesai",
           teamId: progress.leaderTeamId,
           description: "Tim dengan poin tertinggi mendapat giliran Main Play.",
-          tone: "blue",
+          tone: "team",
           icon: "swords",
         };
       }
@@ -36,7 +37,7 @@ function resolveTurn(game: GameState): TurnContent {
           label: "Face Off seri",
           teamId: game.faceOffTeamId,
           description: "Minta jawaban tambahan, atau pilih tim utama secara manual.",
-          tone: "gold",
+          tone: "team",
           icon: "swords",
         };
       }
@@ -44,7 +45,7 @@ function resolveTurn(game: GameState): TurnContent {
         label: "Giliran Face Off",
         teamId: game.faceOffTeamId,
         description: "Kedua tim memberi jawaban awal secara bergantian.",
-        tone: "blue",
+        tone: "team",
         icon: "swords",
       };
     }
@@ -53,7 +54,7 @@ function resolveTurn(game: GameState): TurnContent {
         label: "Giliran Menjawab",
         teamId: game.activeTeamId,
         description: "Tiga strike berarti giliran berakhir dan tim lawan mendapat kesempatan steal.",
-        tone: "blue",
+        tone: "team",
         icon: "zap",
       };
     case "STEAL":
@@ -61,7 +62,7 @@ function resolveTurn(game: GameState): TurnContent {
         label: "Kesempatan Steal",
         teamId: game.stealTeamId,
         description: "Satu jawaban untuk merebut seluruh poin ronde.",
-        tone: "red",
+        tone: "steal",
         icon: "zap",
       };
     case "ROUND_COMPLETED":
@@ -69,7 +70,7 @@ function resolveTurn(game: GameState): TurnContent {
         label: "Pemenang Ronde",
         teamId: game.roundWinnerId,
         description: "Konfirmasi hasil ronde untuk membagikan poin.",
-        tone: "goldWinner",
+        tone: "winner",
         icon: "trophy",
       };
     case "PAUSED":
@@ -91,50 +92,84 @@ function resolveTurn(game: GameState): TurnContent {
   }
 }
 
-export function TurnIndicator({ game }: TurnIndicatorProps) {
+function teamIsA(teamId: TeamId | null): boolean {
+  return teamId === TEAM_A_ID;
+}
+
+export function TurnIndicator({ game, size = "default" }: TurnIndicatorProps) {
   const turn = resolveTurn(game);
   const teamName = turn.teamId ? getTeamName(game, turn.teamId) : "—";
-  const toneClasses: Record<TurnContent["tone"], string> = {
-    blue: "border-blue-400/25 bg-blue-500/[0.09] text-blue-100",
-    gold: "border-gold-300/30 bg-gold-400/[0.08] text-gold-100",
-    red: "border-red-400/35 bg-red-500/[0.12] text-red-100",
-    goldWinner: "border-gold-300/40 bg-gold-400/[0.12] text-gold-100",
-    muted: "border-white/10 bg-white/[0.04] text-slate-300",
-  };
-  const iconClasses: Record<TurnContent["tone"], string> = {
-    blue: "border-blue-300/25 bg-blue-500/20 text-blue-100",
-    gold: "border-gold-300/30 bg-gold-400/20 text-gold-100",
-    red: "border-red-300/30 bg-red-500/20 text-red-100",
-    goldWinner: "border-gold-300/40 bg-gold-400/20 text-gold-100",
-    muted: "border-white/10 bg-white/[0.06] text-slate-300",
-  };
+  const isA = teamIsA(turn.teamId);
+  const display = size === "display";
+
+  const barClass =
+    turn.tone === "steal"
+      ? "border-strike/60 bg-strike/10"
+      : turn.tone === "muted"
+        ? "border-border bg-ink-800"
+        : turn.teamId
+          ? isA
+            ? "border-teamA/55 bg-teamA/10"
+            : "border-teamB/55 bg-teamB/10"
+          : "border-border bg-ink-800";
+
+  const accentClass =
+    turn.tone === "steal"
+      ? "text-strike"
+      : turn.tone === "muted"
+        ? "text-muted-foreground"
+        : turn.teamId
+          ? isA
+            ? "text-teamA"
+            : "text-teamB"
+          : "text-muted-foreground";
 
   return (
     <div
       className={cn(
-        "flex items-start gap-3 rounded-2xl border p-3.5 backdrop-blur-xl",
-        toneClasses[turn.tone],
+        "flex items-center gap-3 border-l-4 px-3.5",
+        display ? "min-h-16 py-3 sm:min-h-[4.5rem] sm:px-5" : "min-h-14 py-2.5",
+        barClass,
+        turn.tone === "steal"
+          ? "border-l-strike"
+          : turn.tone === "muted" || !turn.teamId
+            ? "border-l-border"
+            : isA
+              ? "border-l-teamA"
+              : "border-l-teamB",
       )}
       data-testid="turn-indicator"
     >
       <span
         className={cn(
-          "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border",
-          iconClasses[turn.tone],
+          "flex shrink-0 items-center justify-center",
+          display ? "h-12 w-12" : "h-9 w-9",
+          accentClass,
         )}
       >
         {turn.icon === "trophy" ? (
-          <Trophy className="h-5 w-5" />
+          <Trophy className={display ? "h-6 w-6" : "h-5 w-5"} />
         ) : turn.icon === "zap" ? (
-          <Zap className="h-5 w-5" />
+          <Zap className={display ? "h-6 w-6" : "h-5 w-5"} />
         ) : (
-          <Swords className="h-5 w-5" />
+          <Swords className={display ? "h-6 w-6" : "h-5 w-5"} />
         )}
       </span>
-      <div className="min-w-0">
-        <p className="text-[0.65rem] font-bold uppercase tracking-[0.2em] opacity-70">{turn.label}</p>
-        <p className="mt-0.5 truncate font-display text-xl font-semibold text-white">{teamName}</p>
-        <p className="mt-0.5 text-xs leading-relaxed opacity-70">{turn.description}</p>
+      <div className="min-w-0 flex-1">
+        <p className={cn("font-bold uppercase tracking-[0.18em]", display ? "text-xs" : "text-[0.62rem]", accentClass)}>
+          {turn.label}
+        </p>
+        <p
+          className={cn(
+            "truncate font-display font-semibold text-paper",
+            display ? "text-2xl sm:text-3xl" : "text-lg",
+          )}
+        >
+          {teamName}
+        </p>
+        {display ? null : (
+          <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">{turn.description}</p>
+        )}
       </div>
     </div>
   );

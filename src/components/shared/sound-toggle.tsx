@@ -29,7 +29,7 @@ export function SoundToggle({ className }: { className?: string }) {
       {soundEnabled ? (
         <Volume2 className="h-4 w-4 text-gold-200" />
       ) : (
-        <VolumeX className="h-4 w-4 text-slate-500" />
+        <VolumeX className="h-4 w-4 text-muted-foreground" />
       )}
       <span className="sr-only">{soundEnabled ? "Matikan suara" : "Nyalakan suara"}</span>
     </Button>

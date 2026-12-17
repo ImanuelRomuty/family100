@@ -105,7 +105,7 @@ export function CategoryFormDialog({ open, onOpenChange, category }: CategoryFor
 
           <div className="space-y-2">
             <Label htmlFor="category-description">
-              Deskripsi <span className="font-normal text-slate-500">(opsional)</span>
+              Deskripsi <span className="font-normal text-muted-foreground">(opsional)</span>
             </Label>
             <Textarea
               id="category-description"

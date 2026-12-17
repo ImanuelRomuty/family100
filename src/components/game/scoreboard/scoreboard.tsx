@@ -17,7 +17,7 @@ export function Scoreboard({ game, variant, className }: ScoreboardProps) {
         variant === "header"
           ? "hidden items-center gap-2 lg:flex"
           : variant === "display"
-            ? "grid grid-cols-2 gap-4"
+            ? "grid grid-cols-2 gap-3 sm:gap-4"
             : "grid grid-cols-2 gap-2.5 lg:hidden",
         className,
       )}
@@ -34,6 +34,7 @@ export function Scoreboard({ game, variant, className }: ScoreboardProps) {
           }
           winner={game.gameStatus === "ROUND_COMPLETED" && game.roundWinnerId === team.id}
           compact={variant === "header"}
+          size={variant === "display" ? "display" : "default"}
         />
       ))}
     </div>

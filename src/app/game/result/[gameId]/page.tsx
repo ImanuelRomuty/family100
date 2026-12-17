@@ -16,7 +16,7 @@ export default function GameResultPage() {
   }, [gameId, router]);
 
   return (
-    <div className="flex min-h-[50vh] items-center justify-center text-sm text-slate-400">
+    <div className="flex min-h-[50vh] items-center justify-center text-sm text-muted-foreground">
       Membuka hasil permainan...
     </div>
   );

@@ -40,7 +40,7 @@ export function GameHeader({
 
   return (
     <header
-      className="relative z-20 flex h-16 shrink-0 items-center gap-2 border-b border-white/[0.07] bg-navy-950/65 px-3 backdrop-blur-xl sm:h-[72px] sm:gap-3 sm:px-4 lg:px-5"
+      className="relative z-20 flex h-16 shrink-0 items-center gap-2 border-b border-border bg-ink-950 px-3 sm:h-[72px] sm:gap-3 sm:px-4 lg:px-5"
       data-testid="game-header"
     >
       <Logo compact href="/dashboard" prefetch={false} />
@@ -69,7 +69,7 @@ export function GameHeader({
         >
           <Undo2 className="h-4 w-4" />
           {undoCount > 0 ? (
-            <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-blue-500 px-1 text-[0.58rem] font-bold leading-none text-white">
+            <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-signal px-1 text-[0.58rem] font-bold leading-none text-ink-950">
               {undoCount > 9 ? "9+" : undoCount}
             </span>
           ) : null}

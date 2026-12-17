@@ -15,7 +15,6 @@ import {
   Plus,
   Search,
   Shuffle,
-  Sparkles,
   Trash2,
   Users,
 } from "lucide-react";
@@ -305,8 +304,7 @@ export function GameSetupView() {
       />
 
       {rematchId && rematchLoaded ? (
-        <div className="mt-6 flex items-start gap-3 rounded-2xl border border-gold-300/20 bg-gold-400/[0.07] p-4 text-sm text-gold-100">
-          <Sparkles className="mt-0.5 h-4 w-4 shrink-0" />
+        <div className="mt-6 flex items-start gap-3 rounded-lg border border-border bg-ink-900 p-4 text-sm text-paper">
           <p>
             Nama tim dan pertanyaan dari permainan sebelumnya sudah disiapkan. Periksa kembali
             pilihanmu sebelum memulai ulang.
@@ -315,12 +313,12 @@ export function GameSetupView() {
       ) : null}
 
       <section className="mt-8 grid gap-4 lg:grid-cols-2">
-        <div className="surface-raised p-5">
+        <div className="surface p-5">
           <div className="flex items-center gap-2">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-blue-400/25 bg-blue-500/15 font-display text-xs font-bold text-blue-100">
+            <span className="flex h-8 w-8 items-center justify-center bg-teamA font-display text-xs font-bold text-teamA-foreground">
               A
             </span>
-            <Label htmlFor="team-a-name" className="text-slate-200">
+            <Label htmlFor="team-a-name" className="text-teamA">
               Nama Tim A
             </Label>
           </div>
@@ -331,18 +329,18 @@ export function GameSetupView() {
             onChange={(event) => setTeamAName(event.target.value)}
             maxLength={MAX_TEAM_NAME_LENGTH}
             placeholder="Contoh: Tim Biru"
-            className="mt-3 h-12 border-blue-400/20 text-base"
+            className="mt-3 h-12 text-base"
             autoComplete="off"
           />
-          <p className="mt-2 text-xs text-slate-500">Tampil di sisi kiri papan skor.</p>
+          <p className="mt-2 text-xs text-muted-foreground">Tampil di sisi kiri papan skor.</p>
         </div>
 
-        <div className="surface-raised p-5">
+        <div className="surface p-5">
           <div className="flex items-center gap-2">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-gold-300/25 bg-gold-400/15 font-display text-xs font-bold text-gold-100">
+            <span className="flex h-8 w-8 items-center justify-center bg-teamB font-display text-xs font-bold text-teamB-foreground">
               B
             </span>
-            <Label htmlFor="team-b-name" className="text-slate-200">
+            <Label htmlFor="team-b-name" className="text-teamB">
               Nama Tim B
             </Label>
           </div>
@@ -353,20 +351,20 @@ export function GameSetupView() {
             onChange={(event) => setTeamBName(event.target.value)}
             maxLength={MAX_TEAM_NAME_LENGTH}
             placeholder="Contoh: Tim Emas"
-            className="mt-3 h-12 border-gold-300/20 text-base"
+            className="mt-3 h-12 border-teamB/30 text-base"
             autoComplete="off"
           />
-          <p className="mt-2 text-xs text-slate-500">Tampil di sisi kanan papan skor.</p>
+          <p className="mt-2 text-xs text-muted-foreground">Tampil di sisi kanan papan skor.</p>
         </div>
       </section>
 
       <div className="mt-4 grid items-start gap-4 lg:grid-cols-[360px_1fr]">
         <aside className="space-y-4 lg:sticky lg:top-24">
-          <div className="surface-raised p-5">
+          <div className="surface p-5">
             <div className="flex items-center justify-between gap-3">
               <div>
                 <p className="eyebrow">Format</p>
-                <h2 className="mt-1 font-display text-xl font-semibold text-white">Jumlah Ronde</h2>
+                <h2 className="mt-1 font-display text-xl font-semibold text-paper">Jumlah Ronde</h2>
               </div>
               <Badge variant="gold">{selectedCount}/{totalRounds}</Badge>
             </div>
@@ -382,23 +380,23 @@ export function GameSetupView() {
                 ))}
               </SelectContent>
             </Select>
-            <p className="mt-3 text-xs leading-relaxed text-slate-500">
+            <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
               Satu ronde berisi satu pertanyaan. Tersedia {availableQuestions.length} pertanyaan di
               bank soal, maksimal {maxRounds} ronde.
             </p>
           </div>
 
-          <div className="surface-raised p-5">
+          <div className="surface p-5">
             <div className="flex items-start justify-between gap-3">
               <div>
                 <p className="eyebrow">Urutan permainan</p>
-                <h2 className="mt-1 font-display text-xl font-semibold text-white">Ronde Terpilih</h2>
+                <h2 className="mt-1 font-display text-xl font-semibold text-paper">Ronde Terpilih</h2>
               </div>
               <ListOrdered className="mt-1 h-5 w-5 text-gold-200" />
             </div>
 
             {selectedQuestions.length === 0 ? (
-              <div className="mt-4 rounded-xl border border-dashed border-white/12 px-4 py-6 text-center text-sm text-slate-500">
+              <div className="mt-4 rounded-md border border-dashed border-border px-4 py-6 text-center text-sm text-muted-foreground">
                 Belum ada pertanyaan dipilih. Ambil pertanyaan dari bank soal di sebelah kanan.
               </div>
             ) : (
@@ -406,14 +404,14 @@ export function GameSetupView() {
                 {selectedQuestions.map((question, index) => (
                   <li
                     key={question.id}
-                    className="flex items-start gap-2 rounded-xl border border-white/[0.08] bg-white/[0.03] p-2.5"
+                    className="flex items-start gap-2 rounded-md border border-border bg-ink-950 p-2.5"
                   >
-                    <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-blue-500/20 font-display text-[0.65rem] font-bold text-blue-100">
+                    <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center border border-border font-display text-[0.65rem] font-bold text-paper">
                       {index + 1}
                     </span>
-                    <p className="min-w-0 flex-1 text-xs leading-relaxed text-slate-300">
+                    <p className="min-w-0 flex-1 text-xs leading-relaxed text-paper/80">
                       <span className="line-clamp-2">{question.questionText}</span>
-                      <span className="mt-1 block text-[0.65rem] uppercase tracking-[0.12em] text-slate-500">
+                      <span className="mt-1 block text-[0.65rem] uppercase tracking-[0.12em] text-muted-foreground">
                         {question.categoryName ?? "Tanpa kategori"}
                       </span>
                     </p>
@@ -480,9 +478,9 @@ export function GameSetupView() {
             </div>
           </div>
 
-          <div className="surface-raised p-5">
+          <div className="surface p-5">
             {problems.length > 0 ? (
-              <ul className="mb-4 space-y-1.5 text-xs leading-relaxed text-slate-400">
+              <ul className="mb-4 space-y-1.5 text-xs leading-relaxed text-muted-foreground">
                 {problems.slice(0, 3).map((problem) => (
                   <li key={problem} className="flex items-start gap-2">
                     <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-gold-300" />
@@ -522,7 +520,7 @@ export function GameSetupView() {
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <p className="eyebrow">Bank soal</p>
-              <h2 className="mt-1 font-display text-xl font-semibold text-white">Pilih Pertanyaan</h2>
+              <h2 className="mt-1 font-display text-xl font-semibold text-paper">Pilih Pertanyaan</h2>
             </div>
             <Badge variant={isFull ? "gold" : "default"}>
               {selectedCount} dari {totalRounds} dipilih
@@ -531,7 +529,7 @@ export function GameSetupView() {
 
           <div className="mt-4 flex flex-col gap-2 sm:flex-row">
             <div className="relative flex-1">
-              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
+              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <Input
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
@@ -558,9 +556,9 @@ export function GameSetupView() {
           </div>
 
           {availableQuestions.length === 0 ? (
-            <div className="mt-5 rounded-2xl border border-dashed border-white/12 px-5 py-10 text-center">
-              <LibraryBig className="mx-auto h-8 w-8 text-blue-200/60" />
-              <h3 className="mt-3 font-display text-lg font-semibold text-white">Bank soal masih kosong</h3>
+            <div className="mt-5 rounded-lg border border-dashed border-border px-5 py-10 text-center">
+              <LibraryBig className="mx-auto h-8 w-8 text-muted-foreground" />
+              <h3 className="mt-3 font-display text-lg font-semibold text-paper">Bank soal masih kosong</h3>
               <p className="mt-1.5 text-sm text-muted-foreground">
                 Tambahkan pertanyaan terlebih dahulu, lalu kembali ke halaman ini.
               </p>
@@ -570,7 +568,7 @@ export function GameSetupView() {
               </Link>
             </div>
           ) : filteredQuestions.length === 0 ? (
-            <div className="mt-5 rounded-2xl border border-dashed border-white/12 px-5 py-10 text-center text-sm text-slate-400">
+            <div className="mt-5 rounded-lg border border-dashed border-border px-5 py-10 text-center text-sm text-muted-foreground">
               Tidak ada pertanyaan yang cocok dengan pencarian.
             </div>
           ) : (
@@ -591,29 +589,29 @@ export function GameSetupView() {
                     onClick={() => toggleQuestion(question.id)}
                     data-testid={`setup-question-${question.id}`}
                     className={cn(
-                      "group flex w-full items-start gap-3 rounded-xl border p-3.5 text-left transition-all",
+                      "group flex w-full items-start gap-3 rounded-md border p-3.5 text-left transition-colors",
                       selected
-                        ? "border-gold-300/40 bg-gold-400/[0.08] shadow-[0_14px_36px_-24px_rgba(245,158,11,0.7)]"
-                        : "border-white/[0.08] bg-white/[0.025] hover:border-blue-400/30 hover:bg-white/[0.045]",
-                      disabled && "cursor-not-allowed opacity-45 hover:border-white/[0.08] hover:bg-white/[0.025]",
+                        ? "border-signal bg-signal/10"
+                        : "border-border bg-ink-900 hover:bg-ink-800",
+                      disabled && "cursor-not-allowed opacity-45 hover:border-border hover:bg-ink-900",
                     )}
                   >
                     <span
                       className={cn(
                         "mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md border transition-colors",
                         selected
-                          ? "border-gold-300/60 bg-gold-300 text-navy-950"
-                          : "border-white/15 bg-transparent text-transparent",
+                          ? "border-signal bg-signal text-ink-950"
+                          : "border-border bg-transparent text-transparent",
                       )}
                     >
                       {selected ? <Check className="h-3.5 w-3.5" strokeWidth={3} /> : null}
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className="block text-sm font-medium leading-snug text-slate-100">
+                      <span className="block text-sm font-medium leading-snug text-paper">
                         {question.questionText}
                       </span>
-                      <span className="mt-2 flex flex-wrap items-center gap-1.5 text-[0.68rem] uppercase tracking-[0.12em] text-slate-500">
-                        <span className="rounded-full border border-white/10 px-2 py-0.5">
+                      <span className="mt-2 flex flex-wrap items-center gap-1.5 text-[0.68rem] uppercase tracking-[0.12em] text-muted-foreground">
+                        <span className="rounded-full border border-border px-2 py-0.5">
                           {question.categoryName ?? "Tanpa kategori"}
                         </span>
                         <span>{question.answers.length} jawaban</span>
@@ -632,25 +630,25 @@ export function GameSetupView() {
             </div>
           )}
 
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.07] pt-4 text-xs text-slate-500">
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-border pt-4 text-xs text-muted-foreground">
             <span className="inline-flex items-center gap-1.5">
               <Users className="h-3.5 w-3.5" />
               {teamAName.trim() || "Tim A"} vs {teamBName.trim() || "Tim B"}
             </span>
-            <Link href="/questions" className="text-blue-300 hover:text-blue-200">
+            <Link href="/questions" className="text-signal hover:underline">
               Kelola Bank Soal
             </Link>
           </div>
         </section>
       </div>
 
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-white/10 bg-navy-950/95 px-4 py-3 backdrop-blur-xl lg:hidden">
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-ink-950 px-4 py-3 lg:hidden">
         <div className="mx-auto flex max-w-[1440px] items-center gap-3">
           <div className="min-w-0 flex-1">
-            <p className="text-[0.65rem] font-semibold uppercase tracking-[0.16em] text-slate-400">
+            <p className="text-[0.65rem] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
               {selectedCount}/{totalRounds} pertanyaan dipilih
             </p>
-            <p className="truncate text-xs text-slate-500">
+            <p className="truncate text-xs text-muted-foreground">
               {problems.length > 0 ? problems[0] : "Siap dimulai"}
             </p>
           </div>
