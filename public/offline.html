@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#030817" />
+    <title>Sedang Offline · Family 100</title>
+    <style>
+      :root { color-scheme: dark; }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+        background:
+          radial-gradient(ellipse 80% 55% at 50% -10%, rgba(37, 99, 235, 0.35), transparent 65%),
+          #030817;
+        color: #f8fafc;
+        font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        text-align: center;
+      }
+      .card {
+        width: 100%;
+        max-width: 460px;
+        padding: 36px 28px;
+        border-radius: 24px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        background: linear-gradient(180deg, rgba(15, 35, 74, 0.9), rgba(5, 13, 36, 0.95));
+        box-shadow: 0 30px 90px -40px rgba(0, 0, 0, 0.9);
+      }
+      .badge {
+        width: 64px;
+        height: 64px;
+        margin: 0 auto 22px;
+        display: grid;
+        place-items: center;
+        border-radius: 18px;
+        background: linear-gradient(180deg, #ffe088, #d97706);
+        color: #030817;
+        font-family: "Arial Rounded MT Bold", Arial, sans-serif;
+        font-weight: 900;
+        font-size: 20px;
+        box-shadow: 0 0 36px -12px rgba(255, 201, 74, 0.55);
+      }
+      h1 { margin: 0 0 10px; font-size: 26px; letter-spacing: -0.02em; }
+      p { margin: 0; color: #94a3b8; line-height: 1.65; font-size: 14px; }
+      .actions { margin-top: 26px; display: flex; flex-direction: column; gap: 10px; }
+      a, button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 46px;
+        padding: 0 20px;
+        border-radius: 12px;
+        font-weight: 700;
+        font-size: 14px;
+        text-decoration: none;
+        cursor: pointer;
+      }
+      a.primary {
+        color: #030817;
+        background: linear-gradient(180deg, #ffe088, #f59e0b);
+      }
+      button {
+        color: #e2e8f0;
+        background: transparent;
+        border: 1px solid rgba(255, 255, 255, 0.16);
+      }
+      small { display: block; margin-top: 20px; color: #64748b; font-size: 12px; }
+    </style>
+  </head>
+  <body>
+    <main class="card">
+      <div class="badge" aria-hidden="true">100</div>
+      <h1>Kamu sedang offline</h1>
+      <p>
+        Halaman yang kamu buka belum tersimpan di perangkat ini. Dashboard, bank soal, dan permainan
+        yang sedang aktif tetap bisa dibuka dari cache aplikasi.
+      </p>
+      <div class="actions">
+        <a class="primary" href="/dashboard">Buka Dashboard</a>
+        <button type="button" onclick="window.location.reload()">Coba Muat Ulang</button>
+      </div>
+      <small>Family 100 berjalan lokal. Data permainanmu aman di browser ini.</small>
+    </main>
+  </body>
+</html>
