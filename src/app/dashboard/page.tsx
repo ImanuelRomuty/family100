@@ -20,7 +20,12 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { activeGames, completedGames, useGames } from "@/hooks/use-games";
 import { useCategories, useQuestionBank } from "@/hooks/use-bank-data";
 import { continueGamePath } from "@/lib/game-routes";
-import { ACTIVE_STATUS_HINTS, GAME_STATUS_LABELS } from "@/lib/game-labels";
+import {
+  ACTIVE_STATUS_HINTS,
+  GAME_STATUS_LABELS,
+  getActiveStatusHint,
+  getStatusLabel,
+} from "@/lib/game-labels";
 import { cn, formatDateTime, formatPoints } from "@/lib/utils";
 import type { GameRecord } from "@/types";
 
@@ -72,19 +77,30 @@ export default function DashboardPage() {
           Satu laptop, dua jendela. Judge Panel di layar host, Public Display di proyektor.
         </p>
         <div className="mt-6 flex flex-wrap gap-2">
-          <Link href="/game/setup" className={cn(buttonVariants({ variant: "default", size: "lg" }))}>
+          <Link
+            href="/game/setup/competition"
+            className={cn(buttonVariants({ variant: "default", size: "lg" }))}
+            data-testid="start-competition"
+          >
             <Play className="h-4 w-4" />
-            Mulai Permainan Baru
+            Kompetisi Multi-Tim
+          </Link>
+          <Link
+            href="/game/setup?mode=classic"
+            className={cn(buttonVariants({ variant: "outline", size: "lg" }))}
+            data-testid="start-classic"
+          >
+            Mode Klasik (Face Off)
           </Link>
           {active[0] ? (
             <Link
-              href={continueGamePath(active[0].id, active[0].status)}
-              className={cn(buttonVariants({ variant: "outline", size: "lg" }))}
+              href={continueGamePath(active[0].id, active[0].status, active[0].mode ?? "classic")}
+              className={cn(buttonVariants({ variant: "secondary", size: "lg" }))}
             >
               Lanjutkan Permainan
             </Link>
           ) : (
-            <Button variant="outline" size="lg" disabled title="Belum ada permainan berjalan">
+            <Button variant="secondary" size="lg" disabled title="Belum ada permainan berjalan">
               Lanjutkan Permainan
             </Button>
           )}
@@ -121,9 +137,9 @@ export default function DashboardPage() {
           <EmptyState
             icon={Play}
             title="Belum ada permainan berjalan"
-            description="Pilih pertanyaan, tentukan dua tim, lalu buka Judge Panel dan Public Display."
+            description="Pilih mode Kompetisi Multi-Tim atau Klasik Face Off, lalu buka Judge Panel dan Public Display."
             action={
-              <Link href="/game/setup" className={cn(buttonVariants({ variant: "default" }))}>
+              <Link href="/game/setup/competition" className={cn(buttonVariants({ variant: "default" }))}>
                 <Plus className="h-4 w-4" />
                 Buat Permainan Pertama
               </Link>
@@ -166,23 +182,44 @@ export default function DashboardPage() {
 }
 
 function ContinueGameRow({ game }: { game: GameRecord }) {
+  const mode = game.mode ?? "classic";
+  const isCompetition = mode === "competition";
+  const statusLabel = isCompetition
+    ? (game.status as string)
+    : GAME_STATUS_LABELS[game.status as keyof typeof GAME_STATUS_LABELS] ?? game.status;
+  const hint = isCompetition
+    ? getActiveStatusHint(game.status, mode)
+    : ACTIVE_STATUS_HINTS[game.status as keyof typeof ACTIVE_STATUS_HINTS] ?? "";
+
   return (
     <article className="flex flex-col gap-4 bg-ink-900 px-4 py-4 sm:flex-row sm:items-center">
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
-          <Badge variant={game.status === "PAUSED" ? "destructive" : game.status === "ROUND_COMPLETED" ? "gold" : "default"}>
-            {GAME_STATUS_LABELS[game.status]}
+          <Badge variant={mode === "competition" ? "gold" : "default"}>
+            {isCompetition ? "Kompetisi" : "Klasik"}
           </Badge>
-          <span className="text-xs text-muted-foreground">{ACTIVE_STATUS_HINTS[game.status]}</span>
+          <Badge variant={game.status === "PAUSED" ? "destructive" : game.status === "ROUND_COMPLETED" ? "gold" : "default"}>
+            {isCompetition ? getStatusLabel(game.status, mode) : statusLabel}
+          </Badge>
+          <span className="text-xs text-muted-foreground">{hint}</span>
         </div>
         <p className="mt-2 font-display text-lg font-semibold text-paper">
-          <span className="text-teamA">{game.teamAName}</span>{" "}
-          <span className="text-muted-foreground">vs</span>{" "}
-          <span className="text-teamB">{game.teamBName}</span>
+          {isCompetition && game.name ? (
+            <span>{game.name}</span>
+          ) : (
+            <>
+              <span className="text-teamA">{game.teamAName}</span>{" "}
+              <span className="text-muted-foreground">vs</span>{" "}
+              <span className="text-teamB">{game.teamBName}</span>
+            </>
+          )}
         </p>
         <p className="mt-1 inline-flex items-center gap-1.5 text-xs text-muted-foreground">
           <Clock className="h-3 w-3" />
-          Ronde {game.currentRound} dari {game.totalRounds} · {formatDateTime(game.updatedAt)}
+          {isCompetition
+            ? `Babak ${game.currentRound} · ${game.teamAName} & ${game.teamBName}`
+            : `Ronde ${game.currentRound} dari ${game.totalRounds}`}{" "}
+          · {formatDateTime(game.updatedAt)}
         </p>
       </div>
       <div className="flex items-center gap-5">
@@ -199,7 +236,7 @@ function ContinueGameRow({ game }: { game: GameRecord }) {
           </p>
         </div>
         <Link
-          href={continueGamePath(game.id, game.status)}
+          href={continueGamePath(game.id, game.status, mode)}
           className={cn(buttonVariants({ variant: "default", size: "sm" }))}
         >
           Lanjutkan

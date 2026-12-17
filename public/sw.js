@@ -1,5 +1,5 @@
 /* Family 100 service worker — app-shell precache + runtime cache for offline play. */
-const CACHE_VERSION = "family100-v4";
+const CACHE_VERSION = "family100-v5";
 const APP_SHELL = [
   "/dashboard",
   "/questions",
@@ -7,6 +7,7 @@ const APP_SHELL = [
   "/history",
   "/settings",
   "/game/setup",
+  "/game/setup/competition",
   "/game/setup/play",
   "/game/play",
   "/game/judge/play",

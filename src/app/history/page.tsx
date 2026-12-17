@@ -11,7 +11,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useGames } from "@/hooks/use-games";
 import { continueGamePath, gameResultPath } from "@/lib/game-routes";
-import { GAME_STATUS_LABELS, getGameOutcome } from "@/lib/game-labels";
+import { getGameOutcome, getStatusLabel } from "@/lib/game-labels";
 import { cn, formatDateTime, formatPoints } from "@/lib/utils";
 import type { GameRecord } from "@/types";
 
@@ -139,7 +139,7 @@ function HistoryRow({ game }: { game: GameRecord }) {
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
             <Badge variant={completed ? "gold" : game.status === "PAUSED" ? "destructive" : "default"}>
-              {GAME_STATUS_LABELS[game.status]}
+              {getStatusLabel(game.status, game.mode ?? "classic")}
             </Badge>
             <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
               <CalendarDays className="h-3.5 w-3.5" />

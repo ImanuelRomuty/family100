@@ -2,6 +2,8 @@
 
 import { useParams } from "next/navigation";
 
+import { CompetitionJudgeScreen } from "@/features/gameplay/competition-judge-screen";
+import { GameModeGate } from "@/features/gameplay/game-mode-gate";
 import { GameScreen } from "@/features/gameplay/game-screen";
 
 export default function JudgePage() {
@@ -16,5 +18,11 @@ export default function JudgePage() {
     );
   }
 
-  return <GameScreen gameId={gameId} />;
+  return (
+    <GameModeGate
+      gameId={gameId}
+      classic={<GameScreen gameId={gameId} />}
+      competition={<CompetitionJudgeScreen gameId={gameId} />}
+    />
+  );
 }

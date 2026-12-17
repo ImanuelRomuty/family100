@@ -84,6 +84,11 @@ export async function resetAllData(): Promise<void> {
       db.games,
       db.gameRounds,
       db.gameActions,
+      db.teams,
+      db.teamMembers,
+      db.teamQuestions,
+      db.memberAnswers,
+      db.tieBreakers,
       db.meta,
     ],
     async () => {
@@ -93,6 +98,11 @@ export async function resetAllData(): Promise<void> {
       await db.games.clear();
       await db.gameRounds.clear();
       await db.gameActions.clear();
+      await db.teams.clear();
+      await db.teamMembers.clear();
+      await db.teamQuestions.clear();
+      await db.memberAnswers.clear();
+      await db.tieBreakers.clear();
       await db.meta.clear();
       await seedDatabase(db);
       await db.meta.put({ key: SEED_META_KEY, value: SEED_VERSION });

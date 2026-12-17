@@ -39,7 +39,7 @@ import {
   exportQuestionBank,
   importQuestionBank,
 } from "@/features/question-bank/question-bank-service";
-import type { GameState } from "@/types";
+import type { GameRecord, GameState } from "@/types";
 
 const setup = {
   teamAName: "Tim A",
@@ -48,10 +48,17 @@ const setup = {
   questionIds: ["seed-q-daud"],
 };
 
+function asClassicState(state: GameRecord["state"]): GameState {
+  if ("mode" in state && state.mode === "competition") {
+    throw new Error("Expected classic game state");
+  }
+  return state as GameState;
+}
+
 async function playFaceOff(gameId: string): Promise<GameState> {
   const record = await loadGameRecord(gameId);
   if (!record) throw new Error("Game not found");
-  let state = record.state;
+  let state = asClassicState(record.state);
   if (state.gameStatus === "READY") {
     const faceOff = startFaceOff(state);
     if (!faceOff.ok) throw new Error(faceOff.error.message);
@@ -64,13 +71,14 @@ async function playFaceOff(gameId: string): Promise<GameState> {
 async function submitAndConfirm(gameId: string, raw: string): Promise<GameState> {
   const record = await loadGameRecord(gameId);
   if (!record) throw new Error("Game not found");
+  const classic = asClassicState(record.state);
   const { submitAnswer, confirmAnswer } = await import("@/engine/game-engine");
-  const submitted = submitAnswer(record.state, raw);
+  const submitted = submitAnswer(classic, raw);
   if (!submitted.ok) throw new Error(submitted.error.message);
   const confirmed = confirmAnswer(submitted.state);
   if (!confirmed.ok) throw new Error(confirmed.error.message);
   await commitAction({
-    previousState: record.state,
+    previousState: classic,
     nextState: confirmed.state,
     actionType: "CONFIRM_ANSWER",
   });
@@ -147,10 +155,23 @@ describe("database bootstrap", () => {
     expect(await loadGameRecord(created.gameId)).toBeDefined();
   });
 
-  it("uses version 1 schema with all required tables", () => {
-    expect(db.verno).toBe(1);
+  it("uses version 2 schema with classic and competition tables", () => {
+    expect(db.verno).toBe(2);
     expect(db.tables.map((table) => table.name).sort()).toEqual(
-      ["answers", "categories", "gameActions", "gameRounds", "games", "meta", "questions"].sort(),
+      [
+        "answers",
+        "categories",
+        "gameActions",
+        "gameRounds",
+        "games",
+        "memberAnswers",
+        "meta",
+        "questions",
+        "teamMembers",
+        "teamQuestions",
+        "teams",
+        "tieBreakers",
+      ].sort(),
     );
   });
 });
@@ -329,7 +350,7 @@ describe("game persistence", () => {
     });
 
     const afterMutation = await loadGameWithRounds(created.gameId);
-    expect(afterMutation?.game.state.currentQuestion.questionText).toBe(
+    expect(asClassicState(afterMutation!.game.state).currentQuestion.questionText).toBe(
       "Sebutkan 1 kata kunci yang paling menggambarkan sosok Daud!",
     );
     expect(afterMutation?.rounds[0]?.answerSnapshots.map((answer) => answer.answerText)).toContain(
@@ -339,7 +360,7 @@ describe("game persistence", () => {
     // Even deleting the source question leaves the game snapshot intact.
     await deleteQuestion("seed-q-daud");
     const afterDelete = await loadGameWithRounds(created.gameId);
-    expect(afterDelete?.game.state.answers[0]?.answerText).toBe("Mengalahkan Goliat");
+    expect(asClassicState(afterDelete!.game.state).answers[0]?.answerText).toBe("Mengalahkan Goliat");
   });
 
   it("persists every action, enforces scoring rules, and survives a reload", async () => {
@@ -353,12 +374,13 @@ describe("game persistence", () => {
 
     // Face off winner starts Main Play.
     const recordAfterFaceOff = await loadGameRecord(created.gameId);
+    const faceOffState = asClassicState(recordAfterFaceOff!.state);
     const { startMainPlay } = await import("@/engine/game-engine");
-    const main = startMainPlay(recordAfterFaceOff!.state);
+    const main = startMainPlay(faceOffState);
     expect(main.ok).toBe(true);
     if (!main.ok) return;
     await commitAction({
-      previousState: recordAfterFaceOff!.state,
+      previousState: faceOffState,
       nextState: main.state,
       actionType: "START_MAIN_PLAY",
     });
@@ -374,7 +396,7 @@ describe("game persistence", () => {
       "@/engine/game-engine"
     );
     for (let index = 0; index < 3; index += 1) {
-      const before = (await loadGameRecord(created.gameId))!.state;
+      const before = asClassicState((await loadGameRecord(created.gameId))!.state);
       const struck = addStrike(before);
       if (!struck.ok) throw new Error(struck.error.message);
       await commitAction({
@@ -450,22 +472,22 @@ describe("game persistence", () => {
     await submitAndConfirm(created.gameId, "Lawan Goliat");
     await submitAndConfirm(created.gameId, "Gembala Domba");
 
-    expect((await loadGameRecord(created.gameId))?.state.faceOffAnswers).toHaveLength(2);
+    expect(asClassicState((await loadGameRecord(created.gameId))!.state).faceOffAnswers).toHaveLength(2);
     const undo = await undoLatestAction(created.gameId);
-    expect(undo?.state.faceOffAnswers).toHaveLength(1);
-    expect(undo?.state.revealedAnswerIds).toEqual(["seed-a-daud-1"]);
+    expect(asClassicState(undo!.state).faceOffAnswers).toHaveLength(1);
+    expect(asClassicState(undo!.state).revealedAnswerIds).toEqual(["seed-a-daud-1"]);
 
     const reloaded = await loadGameRecord(created.gameId);
-    expect(reloaded?.state.faceOffAnswers).toHaveLength(1);
-    expect(reloaded?.state.revealedAnswerIds).toEqual(["seed-a-daud-1"]);
+    expect(asClassicState(reloaded!.state).faceOffAnswers).toHaveLength(1);
+    expect(asClassicState(reloaded!.state).revealedAnswerIds).toEqual(["seed-a-daud-1"]);
     expect((await listActionMeta(created.gameId)).some((a) => a.id === undo?.removedAction.id)).toBe(
       false,
     );
 
     // Undo the first answer, then the empty stack returns null.
     const secondUndo = await undoLatestAction(created.gameId);
-    expect(secondUndo?.state.faceOffAnswers).toHaveLength(0);
-    expect(secondUndo?.state.revealedAnswerIds).toEqual([]);
+    expect(asClassicState(secondUndo!.state).faceOffAnswers).toHaveLength(0);
+    expect(asClassicState(secondUndo!.state).revealedAnswerIds).toEqual([]);
     await expect(undoLatestAction(created.gameId)).resolves.toBeNull();
   });
 

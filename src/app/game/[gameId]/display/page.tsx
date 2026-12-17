@@ -2,6 +2,8 @@
 
 import { useParams } from "next/navigation";
 
+import { CompetitionDisplayScreen } from "@/features/gameplay/competition-display-screen";
+import { GameModeGate } from "@/features/gameplay/game-mode-gate";
 import { DisplayScreen } from "@/features/gameplay/display-screen";
 
 export default function DisplayPage() {
@@ -16,5 +18,11 @@ export default function DisplayPage() {
     );
   }
 
-  return <DisplayScreen gameId={gameId} />;
+  return (
+    <GameModeGate
+      gameId={gameId}
+      classic={<DisplayScreen gameId={gameId} />}
+      competition={<CompetitionDisplayScreen gameId={gameId} />}
+    />
+  );
 }

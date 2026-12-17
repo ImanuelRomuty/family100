@@ -21,6 +21,12 @@ describe("offline route fallback", () => {
     expect(getOfflineFallbackHref(new URL("/game/game_abc/result", origin))).toBe(
       "/game/result/play?id=game_abc",
     );
+    expect(getOfflineFallbackHref(new URL("/game/game_abc/leaderboard", origin))).toBe(
+      "/game/judge/play?id=game_abc",
+    );
+    expect(getOfflineFallbackHref(new URL("/game/game_abc/tie-breaker", origin))).toBe(
+      "/game/judge/play?id=game_abc",
+    );
     expect(getOfflineFallbackHref(new URL("/game/result/game_abc", origin))).toBe(
       "/game/result/play?id=game_abc",
     );

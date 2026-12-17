@@ -233,7 +233,14 @@ export const useGameStore = create<GameStore>()((set, get) => {
           return;
         }
 
-        let state = record.state;
+        if (record.mode === "competition" || ("mode" in record.state && record.state.mode === "competition")) {
+          throw new AppError(
+            "Permainan kompetisi harus dibuka lewat panel kompetisi.",
+            "INVALID_GAME_STATE",
+          );
+        }
+
+        let state = record.state as GameState;
         if (role === "judge" && (state.gameStatus === "SETUP" || state.gameStatus === "READY")) {
           if (state.gameStatus === "SETUP") {
             const ready = engine.startGame(state);
@@ -282,11 +289,14 @@ export const useGameStore = create<GameStore>()((set, get) => {
       try {
         const record = await loadGameRecord(gameId);
         if (!record || get().gameId !== gameId) return;
+        if (record.mode === "competition" || ("mode" in record.state && record.state.mode === "competition")) {
+          return;
+        }
         const history = await listActionMeta(gameId);
         if (get().gameId !== gameId) return;
         for (const action of history) rememberAppliedAction(gameId, action.id);
         set({
-          game: record.state,
+          game: record.state as GameState,
           actionHistory: history,
           error: null,
         });
@@ -431,9 +441,18 @@ export const useGameStore = create<GameStore>()((set, get) => {
           return failure("NO_ACTION", message);
         }
 
+        if ("mode" in undone.state && undone.state.mode === "competition") {
+          const message = "Undo kompetisi tidak valid di mode klasik.";
+          if (get().gameId === current.gameId) {
+            set({ busy: false, error: message });
+          }
+          return failure("INVALID_STATE", message);
+        }
+
+        const classicState = undone.state as GameState;
         if (get().gameId === current.gameId) {
           set((state) => ({
-            game: undone.state,
+            game: classicState,
             busy: false,
             error: null,
             actionHistory: state.actionHistory.filter(
@@ -442,7 +461,7 @@ export const useGameStore = create<GameStore>()((set, get) => {
           }));
         }
         publishStateChanged(current.gameId, `undo:${undone.removedAction.id}`);
-        return { ok: true, state: undone.state, events: [] };
+        return { ok: true, state: classicState, events: [] };
       } catch (error) {
         const message = getErrorMessage(error);
         if (get().gameId === current.gameId) {

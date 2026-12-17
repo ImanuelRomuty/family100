@@ -157,7 +157,7 @@ export interface FaceOffProgress {
   requiresManualChoice: boolean;
 }
 
-export type GameActionType =
+export type ClassicGameActionType =
   | "START_MAIN_PLAY"
   | "CONFIRM_ANSWER"
   | "MANUAL_OVERRIDE"
@@ -168,7 +168,12 @@ export type GameActionType =
   | "AWARD_ROUND_POINTS"
   | "NEXT_ROUND";
 
-export const GAME_ACTION_LABELS: Record<GameActionType, string> = {
+/** @deprecated Prefer ClassicGameActionType; kept for existing imports. */
+export type GameActionType =
+  | ClassicGameActionType
+  | import("./competition").CompetitionActionType;
+
+export const GAME_ACTION_LABELS: Record<ClassicGameActionType, string> = {
   START_MAIN_PLAY: "Main Play dimulai",
   CONFIRM_ANSWER: "Jawaban dikonfirmasi",
   MANUAL_OVERRIDE: "Override manual juri",
@@ -257,19 +262,24 @@ export interface GameSetupValues {
 
 export interface GameRecord {
   id: string;
-  status: GameStatus;
-  pausedFromState: GameStatus | null;
+  /** Discriminator for classic Face Off vs multi-team competition. */
+  mode: import("./competition").GameMode;
+  /** Display name for competition events; classic may use empty string. */
+  name: string;
+  status: GameStatus | import("./competition").CompetitionStatus;
+  pausedFromState: GameStatus | import("./competition").CompetitionStatus | null;
   teamAName: string;
   teamBName: string;
   teamAScore: number;
   teamBScore: number;
   totalRounds: number;
   currentRound: number;
+  currentRoundId: string | null;
   createdAt: number;
   updatedAt: number;
   finishedAt: number | null;
   /** Complete engine snapshot used for lossless resume. */
-  state: GameState;
+  state: GameState | import("./competition").CompetitionGameState;
 }
 
 export type GameRoundStatus = "pending" | "in_progress" | "completed";
@@ -300,8 +310,8 @@ export interface GameActionRecord {
   gameId: string;
   roundId: string;
   actionType: GameActionType;
-  previousState: GameState;
-  nextState: GameState;
+  previousState: GameState | import("./competition").CompetitionGameState;
+  nextState: GameState | import("./competition").CompetitionGameState;
   createdAt: number;
 }
 

@@ -59,6 +59,15 @@ export function getOfflineFallbackHref(url: URL): string {
       return `/game/setup/play?id=${encodeURIComponent(id)}${url.hash}`;
     }
 
+    if (
+      (segments[2] === "leaderboard" || segments[2] === "tie-breaker") &&
+      segments[1] &&
+      segments[1] !== "play"
+    ) {
+      const id = decodeSegment(segments[1]);
+      return `/game/judge/play?id=${encodeURIComponent(id)}${url.hash}`;
+    }
+
     if (segments.length === 2 && segments[1] !== "setup" && segments[1] !== "play" && segments[1] !== "judge" && segments[1] !== "display") {
       const id = decodeSegment(segments[1]!);
       return `/game/judge/play?id=${encodeURIComponent(id)}${url.hash}`;
