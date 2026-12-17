@@ -1106,7 +1106,7 @@ function applyTieValidation(
     };
   }
 
-  let next = updateTieBreaker(state, tieBreaker.id, {
+  const next = updateTieBreaker(state, tieBreaker.id, {
     answers,
     teamScores,
   });

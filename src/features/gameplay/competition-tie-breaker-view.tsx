@@ -104,9 +104,12 @@ export function CompetitionTieBreakerPanel({ game, busy, compact = false }: Comp
   const [tieInput, setTieInput] = useState("");
   const [overrideByAnswer, setOverrideByAnswer] = useState<Record<string, string>>({});
 
+  const tiedTeamKey = tieDetect.teamIds.join(",");
   useEffect(() => {
-    if (tieDetect.isTie) setSelectedTeams(tieDetect.teamIds);
-  }, [tieDetect.isTie, tieDetect.teamIds.join(",")]);
+    if (tieDetect.isTie) {
+      setSelectedTeams(tiedTeamKey.split(",").filter(Boolean));
+    }
+  }, [tieDetect.isTie, tiedTeamKey]);
 
   async function handleStartTieBreaker() {
     if (!questionId) {

@@ -122,11 +122,11 @@ export function CompetitionJudgeScreen({ gameId }: CompetitionJudgeScreenProps) 
   const rankedTeams = current ? rankTeams(current.teams) : [];
   const topTie = current ? detectTopScoreTie(current.teams) : null;
 
+  const qualifiedKey = current?.qualifiedTeamIds.join(",") ?? "";
   useEffect(() => {
-    if (current?.qualifiedTeamIds.length) {
-      setQualifiedSelection(current.qualifiedTeamIds);
-    }
-  }, [current?.qualifiedTeamIds.join(",")]);
+    if (!qualifiedKey) return;
+    setQualifiedSelection(qualifiedKey.split(",").filter(Boolean));
+  }, [qualifiedKey]);
 
   if (!current) {
     if (error) {
